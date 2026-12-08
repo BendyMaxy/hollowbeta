@@ -78,7 +78,7 @@ public final class HauntDirector {
 
                 if (next == 5 || next == 9 || next == 13) {
                     ((ServerLevel) player.level()).playSound(null, player.blockPosition(),
-                            SoundEvents.AMBIENT_CAVE, SoundSource.AMBIENT,
+                            SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT,
                             0.65F, 0.55F + player.getRandom().nextFloat() * 0.35F);
                 }
             }
