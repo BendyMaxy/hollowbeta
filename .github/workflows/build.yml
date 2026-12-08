@@ -1,4 +1,4 @@
-name: Compilar mod
+name: Compilar y probar Hollow Beta
 
 on:
   push:
@@ -19,6 +19,43 @@ jobs:
           gradle-version: 8.1.1
       - name: Compilar
         run: gradle build
+
+      # Build alone does not detect every broken datapack. Boot a clean dedicated
+      # server so Minecraft actually decodes registries and creates a new world.
+      - name: Probar creacion real de un mundo nuevo
+        shell: bash
+        run: |
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
+          cat > run/server.properties <<'EOF'
+          level-name=hollowbeta-smoke-test
+          level-type=minecraft:normal
+          generate-structures=false
+          online-mode=false
+          server-port=25575
+          server-ip=127.0.0.1
+          EOF
+          SERVER_EXIT=0
+          timeout --signal=TERM --kill-after=10s 120s gradle runServer --args="--nogui" > run/server-smoke.log 2>&1 || SERVER_EXIT=$?
+          tail -n 250 run/server-smoke.log
+          if ! grep -Fq "Done (" run/server-smoke.log; then
+            echo "ERROR: Minecraft never reached the Done state while creating a fresh world (exit=$SERVER_EXIT)."
+            exit 1
+          fi
+          if grep -Eqi "Failed to load registries|Errors in currently selected datapacks|Failed to parse.*(biome|dimension)" run/server-smoke.log; then
+            echo "ERROR: A datapack or registry error was reported during world creation."
+            exit 1
+          fi
+          echo "Fresh-world smoke test passed."
+
+      - name: Guardar log de prueba del mundo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hollowbeta-world-smoke-log
+          path: run/server-smoke.log
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v4
         with:
           name: hollowbeta-jar
