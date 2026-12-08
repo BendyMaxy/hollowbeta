@@ -1,0 +1,40 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 11184810,
+    "water_color": 2302755,
+    "water_fog_color": 329017,
+    "sky_color": 3158064,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6800,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "music": {
+      "sound": "minecraft:music.overworld.deep_dark",
+      "min_delay": 12000,
+      "max_delay": 24000,
+      "replace_current_music": false
+    }
+  },
+  "carvers": {},
+  "features": [[], [], [], [], [], [], [], [], [], [], []],
+  "spawners": {
+    "monster": [
+      { "type": "hollowbeta:watcher", "weight": 3, "minCount": 1, "maxCount": 1 },
+      { "type": "hollowbeta:eye", "weight": 7, "minCount": 1, "maxCount": 2 },
+      { "type": "hollowbeta:legion", "weight": 1, "minCount": 1, "maxCount": 1 }
+    ],
+    "creature": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  },
+  "spawn_costs": {}
+}
