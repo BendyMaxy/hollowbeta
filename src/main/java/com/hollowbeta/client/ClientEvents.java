@@ -2,7 +2,7 @@ package com.hollowbeta.client;
 
 import com.hollowbeta.HollowBeta;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.FogShape;
+import com.mojang.blaze3d.shaders.FogShape;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.material.FogType;
