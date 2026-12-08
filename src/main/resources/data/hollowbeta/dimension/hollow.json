@@ -1,0 +1,10 @@
+{
+  "type": "hollowbeta:hollow",
+  "generator": {
+    "type": "hollowbeta:hollow",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "hollowbeta:hollow"
+    }
+  }
+}

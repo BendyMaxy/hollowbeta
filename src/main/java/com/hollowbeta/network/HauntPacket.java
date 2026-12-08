@@ -1,0 +1,45 @@
+package com.hollowbeta.network;
+
+import com.hollowbeta.client.ClientHaunt;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+
+/** Paquete servidor -> cliente con todos los efectos "en pantalla" del terror. */
+public class HauntPacket {
+    public static final int INTENSITY = 0;     // value = 0..100
+    public static final int GLITCH = 1;        // value = ticks de glitch analogico
+    public static final int FALSE_SCREEN = 2;  // value = variante de pantalla falsa
+    public static final int WINDOW_TITLE = 3;  // text = titulo de la ventana
+    public static final int WHISPER = 4;       // value = variante de susurro local
+    public static final int BLACKOUT = 6;      // value = ticks de pantalla negra
+
+    public final int type;
+    public final int value;
+    public final String text;
+
+    public HauntPacket(int type, int value, String text) {
+        this.type = type;
+        this.value = value;
+        this.text = text == null ? "" : text;
+    }
+
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeVarInt(type);
+        buf.writeInt(value);
+        buf.writeUtf(text, 256);
+    }
+
+    public static HauntPacket decode(FriendlyByteBuf buf) {
+        return new HauntPacket(buf.readVarInt(), buf.readInt(), buf.readUtf(256));
+    }
+
+    public static void handle(HauntPacket msg, Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHaunt.handle(msg)));
+        ctx.get().setPacketHandled(true);
+    }
+}

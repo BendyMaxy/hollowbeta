@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="hollowbeta"
+version="1.0.0"
+displayName="Hollow Beta"
+description='''
+Terror psicologico analogico con ambientacion Minecraft Beta.
+Una casa barrida y adornada que espera inquilino. No es el miedo a un monstruo: es el miedo a que algo sepa tu nombre.
+'''
+
+[[dependencies.hollowbeta]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.hollowbeta]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
