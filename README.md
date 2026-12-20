@@ -69,3 +69,10 @@ Elías abrió el mundo "Génesis" de su padre pastor, ya fallecido, en un Beta 1
 - Colores invertidos, inundación roja, efecto de cinta (post-procesado de vanilla), temblor de pantalla.
 - Con permiso: ventanas pequeñas encima de todo (se cierran con un clic o solas), temblor de la ventana del juego y título distorsionado.
 - Comandos nuevos de prueba: /hollow haunt jumpscare | subliminal | invert | redflood | window_swarm | window_shake
+
+## Novedades 2.0.0
+- Entidades remasterizadas con cuencas vacías, sonrisas torcidas y tics (movimientos bruscos): Vigía, Sombra y la nueva El Reptante (a cuatro patas, corre cuando no lo miras).
+- "Te vi voltear": si giras la cámara de golpe tras un susto, el juego lo detecta y algo aparece justo donde miras.
+- Parálisis temporal, latido continuo con el miedo alto, tics de cámara, ojos en los bordes de la pantalla.
+- Con permiso: escaneo con datos locales de tu PC y pantalla completa de ~5 s (no cambia el fondo real). Config nueva: externalEffectsV2.
+- Comandos de prueba: /hollow haunt crawler | paralysis | scan | takeover
