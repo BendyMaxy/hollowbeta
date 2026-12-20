@@ -82,10 +82,8 @@ public class WatcherEntity extends GhostEntity {
 
     private void touch(Player t) {
         if (t instanceof ServerPlayer sp) {
-            ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.BLACKOUT, 44, ""));
+            com.hollowbeta.dread.MoreHaunts.scare(sp, this.random.nextBoolean() ? 1 : 0);
             ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.GLITCH, 50, ""));
-            Haunts.playTo(sp, SoundEvents.ENDERMAN_SCREAM, sp.position(), 0.9F, 0.5F);
-            DreadManager.setDread(sp, DreadManager.getDread(sp) + 8.0F);
         }
         puff();
         this.discard();

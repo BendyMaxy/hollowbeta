@@ -20,6 +20,12 @@ public class HauntPacket {
     public static final int NOTIFY = 8;        // value = variante de notificacion del sistema
     public static final int SILENCE = 9;       // value = ticks de silencio total
     public static final int ECLIPSE = 10;      // value = ticks de eclipse rojo
+    public static final int JUMPSCARE = 11;    // value = imagen (0..7)
+    public static final int SUBLIMINAL = 12;   // value = imagen, 2-3 ticks
+    public static final int INVERT = 13;       // value = ticks con colores invertidos
+    public static final int REDFLOOD = 14;     // value = ticks de saturacion roja
+    public static final int SWARM = 15;        // ventanas del sistema (solo con permiso)
+    public static final int SHAKE = 16;        // temblor de la ventana del juego (solo con permiso)
 
     public final int type;
     public final int value;

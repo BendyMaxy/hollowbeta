@@ -23,7 +23,7 @@ public class ConsentScreen extends Screen {
     @Override
     protected void init() {
         int cx = this.width / 2;
-        int y = this.height / 2 + 52;
+        int y = this.height / 2 + 62;
         this.addRenderableWidget(Button.builder(Component.literal("Sí, asústame"), b -> choose(1))
                 .bounds(cx - 154, y, 150, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("No, gracias"), b -> choose(2))
@@ -56,14 +56,16 @@ public class ConsentScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(g);
         int cx = this.width / 2;
-        int y = this.height / 2 - 66;
+        int y = this.height / 2 - 76;
         g.drawCenteredString(this.font, "Hollow Beta: efectos fuera del juego", cx, y, 0xFFCC3333);
         String[] lines = {
                 "¿Quieres que el mod intente asustarte también 'fuera' de Minecraft?",
                 "",
-                "Si dices que sí, SOLO podrá hacer dos cosas:",
+                "Si dices que sí, SOLO podrá hacer estas cosas:",
                 "  1) Crear archivos de texto dentro de la carpeta del juego (carpeta hollowbeta).",
                 "  2) Mostrar una notificación pequeña del sistema con un mensaje.",
+                "  3) Abrir unas ventanas pequeñas con imágenes de miedo (se cierran con un clic o solas).",
+                "  4) Hacer temblar la ventana del juego y cambiar su título.",
                 "",
                 "No toca tus archivos, programas, fondo de pantalla ni nada fuera de esa carpeta.",
                 "Se puede cambiar luego en la config del mod (externalEffects: 1 = sí, 2 = no)."

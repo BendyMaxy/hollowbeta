@@ -9,6 +9,13 @@ import java.util.Random;
 
 /** Capa visual "analogica": vineta, lineas de barrido, glitch, parpadeo negro y marca de tiempo VHS. */
 public final class HauntOverlay {
+    private static final net.minecraft.resources.ResourceLocation[] SCARES = new net.minecraft.resources.ResourceLocation[8];
+
+    static {
+        for (int i = 0; i < 8; i++) {
+            SCARES[i] = new net.minecraft.resources.ResourceLocation("hollowbeta", "textures/gui/scare_" + i + ".png");
+        }
+    }
 
     public static void render(ForgeGui gui, GuiGraphics g, float partialTick, int w, int h) {
         Minecraft mc = Minecraft.getInstance();
@@ -99,6 +106,34 @@ public final class HauntOverlay {
             if (blink) {
                 g.fill(w - 52, 20, w - 44, 28, 0xFFCC0000);
                 g.drawString(mc.font, "REC", w - 40, 20, 0xFFE0E0E0, true);
+            }
+        }
+
+        // inundacion roja: saturacion enfermiza que respira
+        if (ClientHaunt.redFloodTicks > 0 && mc.level != null) {
+            float pulse = 0.5F + 0.5F * (float) Math.sin((mc.level.getGameTime() + partialTick) * 0.12F);
+            int a = (int) (60 + pulse * 70);
+            g.fill(0, 0, w, h, (a << 24) | 0xD00000);
+            g.fill(0, 0, w, h, ((int) (pulse * 40) << 24) | 0x00FF30);
+        }
+
+        // jumpscare / fotograma subliminal: imagen a pantalla completa con estrobo
+        if (ClientHaunt.scareTicks > 0 && ClientHaunt.scareImg >= 0) {
+            int left = ClientHaunt.scareTicks;
+            boolean subliminal = ClientHaunt.scareTotal <= 3;
+            boolean on = subliminal || (left % 3 != 0);
+            if (on) {
+                int side = Math.max(w, h);
+                int ox = (w - side) / 2 + (r.nextInt(9) - 4);
+                int oy = (h - side) / 2 + (r.nextInt(9) - 4);
+                float alpha = subliminal ? 0.85F : Mth.clamp(left / 6.0F, 0.0F, 1.0F);
+                com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                g.setColor(1.0F, 1.0F, 1.0F, alpha);
+                g.blit(SCARES[ClientHaunt.scareImg], ox, oy, side, side, 0.0F, 0.0F, 512, 512, 512, 512);
+                g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+                com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+            } else {
+                g.fill(0, 0, w, h, 0xFF000000);
             }
         }
 

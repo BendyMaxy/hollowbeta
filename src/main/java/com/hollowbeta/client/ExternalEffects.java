@@ -2,6 +2,20 @@ package com.hollowbeta.client;
 
 import net.minecraftforge.fml.loading.FMLPaths;
 
+import javax.imageio.ImageIO;
+import javax.swing.JPanel;
+import javax.swing.JWindow;
+import javax.swing.SwingUtilities;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Toolkit;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.InputStream;
+import java.util.Random;
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
 import java.awt.SystemTray;
@@ -88,6 +102,111 @@ public final class ExternalEffects {
         }, "hollowbeta-notify");
         th.setDaemon(true);
         th.start();
+    }
+
+    // ------------------------------------------------------------------ ventanas "corruptas"
+
+    private static final Random RND = new Random();
+
+    private static BufferedImage loadScare(int i) {
+        try (InputStream in = ExternalEffects.class.getResourceAsStream(
+                "/assets/hollowbeta/textures/gui/scare_" + Math.floorMod(i, 8) + ".png")) {
+            return in == null ? null : ImageIO.read(in);
+        } catch (Throwable ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Varias ventanas pequenas que aparecen encima de todo con imagenes y mensajes corruptos.
+     * Reglas: nunca imitan a Windows ni a ningun programa real; se cierran con un clic;
+     * se cierran solas a los pocos segundos. Solo viven dentro del proceso del juego.
+     */
+    public static void swarm(int variant, String user) {
+        Thread th = new Thread(() -> {
+            try {
+                if (GraphicsEnvironment.isHeadless()) return;
+                String os = System.getProperty("os.name", "").toLowerCase();
+                if (os.contains("mac")) return;
+                Dimension scr = Toolkit.getDefaultToolkit().getScreenSize();
+                int count = 3 + Math.floorMod(variant, 4);
+                String[] titles = {"ERROR 0x00000666", "NO ESTÁS SOLO", "ARCHIVO CORRUPTO", "Hola, " + user,
+                        "LA CASA ESTÁ ABIERTA", "MIRA ATRÁS", "03:00", "ABADÓN"};
+                for (int i = 0; i < count; i++) {
+                    final int idx = i;
+                    final String title = titles[RND.nextInt(titles.length)];
+                    final BufferedImage img = loadScare(RND.nextInt(8));
+                    SwingUtilities.invokeLater(() -> popup(scr, title, img, idx));
+                    Thread.sleep(260L + RND.nextInt(380));
+                }
+            } catch (Throwable ignored) {
+                // sin pantalla: nada que hacer
+            }
+        }, "hollowbeta-swarm");
+        th.setDaemon(true);
+        th.start();
+    }
+
+    private static void popup(Dimension scr, String title, BufferedImage img, int index) {
+        try {
+            final JWindow w = new JWindow();
+            w.setAlwaysOnTop(true);
+            final int pw = 300 + RND.nextInt(120);
+            final int ph = 250 + RND.nextInt(90);
+            w.setSize(pw, ph);
+            w.setLocation(RND.nextInt(Math.max(1, scr.width - pw)), RND.nextInt(Math.max(1, scr.height - ph)));
+            final long born = System.currentTimeMillis();
+            final JPanel panel = new JPanel() {
+                @Override
+                protected void paintComponent(Graphics g0) {
+                    Graphics2D g = (Graphics2D) g0;
+                    g.setColor(Color.BLACK);
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                    if (img != null) {
+                        int jx = RND.nextInt(7) - 3;
+                        int jy = RND.nextInt(7) - 3;
+                        g.drawImage(img, jx, 22 + jy, getWidth(), getHeight() - 22, null);
+                        if (RND.nextInt(5) == 0) {
+                            g.setColor(new Color(255, 0, 0, 90));
+                            g.fillRect(0, 22, getWidth(), getHeight());
+                        }
+                    }
+                    g.setColor(new Color(140, 0, 0));
+                    g.fillRect(0, 0, getWidth(), 22);
+                    g.setColor(Color.BLACK);
+                    g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 13));
+                    g.drawString(title, 6 + RND.nextInt(3), 16);
+                    g.drawString("[x]", getWidth() - 28, 16);
+                    g.setColor(new Color(0, 0, 0, 90));
+                    for (int y = 22; y < getHeight(); y += 3) g.drawLine(0, y, getWidth(), y);
+                    g.setColor(new Color(200, 0, 0));
+                    g.drawRect(0, 0, getWidth() - 1, getHeight() - 1);
+                    if (System.currentTimeMillis() - born > 700 && RND.nextInt(3) == 0) {
+                        g.setColor(Color.WHITE);
+                        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
+                        g.drawString("haz clic para cerrar", 8, getHeight() - 8);
+                    }
+                }
+            };
+            panel.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    w.dispose();
+                }
+            });
+            w.setContentPane(panel);
+            w.setVisible(true);
+            final javax.swing.Timer tick = new javax.swing.Timer(70, e -> panel.repaint());
+            tick.start();
+            final javax.swing.Timer close = new javax.swing.Timer(7000 + index * 600, e -> {
+                tick.stop();
+                w.dispose();
+            });
+            close.setRepeats(false);
+            close.start();
+        } catch (Throwable ignored) {
+            // ignorar
+        }
     }
 
     private ExternalEffects() {}

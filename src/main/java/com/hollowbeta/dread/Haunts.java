@@ -81,7 +81,14 @@ public final class Haunts {
         EXTERNAL_FILE(45, 4, 0),
         EXTERNAL_NOTIFY(50, 4, 0),
         ITEM_SWAP(42, 4, 0),
-        LOOK_BEHIND(52, 3, 0);
+        LOOK_BEHIND(52, 3, 0),
+        // ---- v1.2
+        JUMPSCARE(52, 5, 0),
+        SUBLIMINAL(24, 9, 0),
+        INVERT(36, 6, 0),
+        REDFLOOD(32, 7, 0),
+        WINDOW_SWARM(58, 4, 0),
+        WINDOW_SHAKE(46, 4, 0);
 
         public final int minDread;
         public final int weight;
@@ -165,6 +172,12 @@ public final class Haunts {
             case EXTERNAL_NOTIFY -> MoreHaunts.externalNotify(sp);
             case ITEM_SWAP -> MoreHaunts.itemSwap(sp);
             case LOOK_BEHIND -> MoreHaunts.lookBehind(sp);
+            case JUMPSCARE -> MoreHaunts.jumpscare(sp);
+            case SUBLIMINAL -> MoreHaunts.subliminal(sp);
+            case INVERT -> MoreHaunts.invert(sp);
+            case REDFLOOD -> MoreHaunts.redFlood(sp);
+            case WINDOW_SWARM -> MoreHaunts.swarm(sp);
+            case WINDOW_SHAKE -> MoreHaunts.shake(sp);
         };
     }
 

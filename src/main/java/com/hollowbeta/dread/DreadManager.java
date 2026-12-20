@@ -336,8 +336,8 @@ public final class DreadManager {
         if (server == null) return;
         final boolean hollow = sp.level().dimension() == HollowDim.LEVEL;
         final boolean field = sp.level().dimension() == HollowDim.FIELD;
+        MoreHaunts.scare(sp, 4 + sp.getRandom().nextInt(2) * 2);
         ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.BLACKOUT, 70, ""));
-        Haunts.playTo(sp, SoundEvents.WARDEN_HEARTBEAT, sp.position(), 1.0F, 0.6F);
         Scheduler.later(server, 20, () -> {
             if (sp.isRemoved()) return;
             if (field) enterHollow(sp);

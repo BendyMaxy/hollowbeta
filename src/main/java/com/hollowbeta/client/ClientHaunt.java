@@ -26,6 +26,15 @@ public final class ClientHaunt {
     public static int eclipseTicks;
     public static int eclipseTotal = 1;
     private static boolean asked;
+    public static int scareImg = -1;
+    public static int scareTicks;
+    public static int scareTotal = 1;
+    public static int invertTicks;
+    public static int redFloodTicks;
+    private static int shakeTicks;
+    private static int shakeX;
+    private static int shakeY;
+    private static String activeEffect = "";
 
     public static float intensity() {
         return displayIntensity;
@@ -64,7 +73,21 @@ public final class ClientHaunt {
                 eclipseTicks = Math.max(eclipseTicks, p.value);
                 eclipseTotal = Math.max(1, eclipseTicks);
             }
-            case HauntPacket.FILE, HauntPacket.NOTIFY -> external(mc, p);
+            case HauntPacket.FILE, HauntPacket.NOTIFY, HauntPacket.SWARM, HauntPacket.SHAKE -> external(mc, p);
+            case HauntPacket.JUMPSCARE -> {
+                scareImg = Math.floorMod(p.value, 8);
+                scareTotal = 26;
+                scareTicks = 26;
+                mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                        SoundEvents.ENDERMAN_SCREAM, 0.4F + RAND.nextFloat() * 0.3F, 1.0F));
+            }
+            case HauntPacket.SUBLIMINAL -> {
+                scareImg = Math.floorMod(p.value, 8);
+                scareTotal = 3;
+                scareTicks = 3;
+            }
+            case HauntPacket.INVERT -> invertTicks = Math.max(invertTicks, p.value);
+            case HauntPacket.REDFLOOD -> redFloodTicks = Math.max(redFloodTicks, p.value);
             default -> { }
         }
     }
@@ -109,6 +132,61 @@ public final class ClientHaunt {
             }
         } else if (p.type == HauntPacket.NOTIFY) {
             ExternalEffects.notifyTray(p.value, whoAmI(mc));
+        } else if (p.type == HauntPacket.SWARM) {
+            ExternalEffects.swarm(p.value, whoAmI(mc));
+        } else if (p.type == HauntPacket.SHAKE) {
+            startShake(mc, p.value);
+        }
+    }
+
+    private static void startShake(Minecraft mc, int ticks) {
+        try {
+            if (mc.getWindow().isFullscreen() || shakeTicks > 0) return;
+            long w = mc.getWindow().getWindow();
+            int[] x = new int[1];
+            int[] y = new int[1];
+            org.lwjgl.glfw.GLFW.glfwGetWindowPos(w, x, y);
+            shakeX = x[0];
+            shakeY = y[0];
+            shakeTicks = ticks;
+        } catch (Throwable ignored) {
+            shakeTicks = 0;
+        }
+    }
+
+    private static void tickShake(Minecraft mc) {
+        if (shakeTicks <= 0) return;
+        shakeTicks--;
+        try {
+            long w = mc.getWindow().getWindow();
+            if (shakeTicks == 0) {
+                org.lwjgl.glfw.GLFW.glfwSetWindowPos(w, shakeX, shakeY);
+                mc.updateTitle();
+            } else {
+                int a = Math.min(14, shakeTicks / 2 + 3);
+                org.lwjgl.glfw.GLFW.glfwSetWindowPos(w, shakeX + RAND.nextInt(a * 2 + 1) - a, shakeY + RAND.nextInt(a * 2 + 1) - a);
+                if (shakeTicks % 6 == 0) mc.getWindow().setTitle("M\u0336i\u0336n\u0336e\u0336c\u0336r\u0336a\u0336f\u0336t\u0336 " + RAND.nextInt(999));
+            }
+        } catch (Throwable ignored) {
+            shakeTicks = 0;
+        }
+    }
+
+    /** Efectos de pantalla de vanilla (post-procesado) para el aspecto de cinta danada. */
+    private static void updatePostEffect(Minecraft mc) {
+        String want = "";
+        if (invertTicks > 0) want = "shaders/post/invert.json";
+        else if (redFloodTicks > 0 || inHollow() || intensity() > 70.0F) want = "shaders/post/deconverge.json";
+        if (want.equals(activeEffect)) return;
+        try {
+            if (want.isEmpty()) {
+                if (!activeEffect.isEmpty()) mc.gameRenderer.shutdownEffect();
+            } else {
+                mc.gameRenderer.loadEffect(new net.minecraft.resources.ResourceLocation(want));
+            }
+            activeEffect = want;
+        } catch (Throwable ex) {
+            activeEffect = want; // no reintentar cada tick
         }
     }
 
@@ -137,6 +215,10 @@ public final class ClientHaunt {
             hollowTicks = 0;
             silenceTicks = 0;
             eclipseTicks = 0;
+            scareTicks = 0;
+            invertTicks = 0;
+            redFloodTicks = 0;
+            activeEffect = "";
             return;
         }
         displayIntensity += (targetIntensity - displayIntensity) * 0.05F;
@@ -144,6 +226,11 @@ public final class ClientHaunt {
         if (blackoutTicks > 0) blackoutTicks--;
         if (silenceTicks > 0) silenceTicks--;
         if (eclipseTicks > 0) eclipseTicks--;
+        if (scareTicks > 0) scareTicks--;
+        if (invertTicks > 0) invertTicks--;
+        if (redFloodTicks > 0) redFloodTicks--;
+        tickShake(mc);
+        if (mc.screen == null) updatePostEffect(mc);
         if (inHollow() && hollowTicks % 140 == 20 && silenceTicks <= 0) {
             mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
                     SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.35F, 0.5F, false);

@@ -409,5 +409,56 @@ public final class MoreHaunts {
         return true;
     }
 
+    // ------------------------------------------------------------------ v1.2: imagen, color y sonido
+
+    static final SoundEvent[] SCREAMS = {
+            SoundEvents.ENDERMAN_SCREAM, SoundEvents.GHAST_SCREAM, SoundEvents.WARDEN_ROAR,
+            SoundEvents.ELDER_GUARDIAN_CURSE, SoundEvents.WARDEN_SONIC_BOOM
+    };
+
+    /** Susto fuerte: imagen a pantalla completa con estrobo y un grito deformado. */
+    public static void scare(ServerPlayer sp, int image) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.JUMPSCARE, image, ""));
+        Haunts.playTo(sp, SCREAMS[sp.getRandom().nextInt(SCREAMS.length)], sp.position(), 1.6F,
+                0.35F + sp.getRandom().nextFloat() * 0.3F);
+        DreadManager.setDread(sp, DreadManager.getDread(sp) + 4.0F);
+    }
+
+    static boolean jumpscare(ServerPlayer sp) {
+        if (!ghostReady(sp)) return false;
+        ghostCooldown(sp, 60);
+        scare(sp, sp.getRandom().nextInt(8));
+        return true;
+    }
+
+    /** Fotograma subliminal: una imagen 2 ticks, tan rapido que dudas haberla visto. */
+    static boolean subliminal(ServerPlayer sp) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.SUBLIMINAL, sp.getRandom().nextInt(8), ""));
+        return true;
+    }
+
+    static boolean invert(ServerPlayer sp) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.INVERT, 8 + sp.getRandom().nextInt(30), ""));
+        Haunts.playTo(sp, SoundEvents.WARDEN_NEARBY_CLOSER, sp.position(), 0.9F, 0.5F);
+        return true;
+    }
+
+    static boolean redFlood(ServerPlayer sp) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.REDFLOOD, 20 * 12, ""));
+        Haunts.heartbeat(sp);
+        return true;
+    }
+
+    static boolean swarm(ServerPlayer sp) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.SWARM, sp.getRandom().nextInt(4), ""));
+        return true;
+    }
+
+    static boolean shake(ServerPlayer sp) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.SHAKE, 50, ""));
+        Haunts.playTo(sp, SoundEvents.WARDEN_HEARTBEAT, sp.position(), 1.0F, 0.7F);
+        return true;
+    }
+
     private MoreHaunts() {}
 }

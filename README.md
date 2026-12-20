@@ -63,3 +63,9 @@ Elías abrió el mundo "Génesis" de su padre pastor, ya fallecido, en un Beta 1
 - 6 tipos de sala nuevos (biblioteca, salón de clases, sala de espera, sala enorme vacía, sala inundada, pozo) y 4 paletas nuevas.
 - Segunda dimensión: El Campo (`/hollow field`). Su puerta de hierro te devuelve a la casa.
 - Efectos "fuera del juego" OPCIONALES: solo con tu permiso (pantalla de pregunta la primera vez). Solo pueden crear txt en `hollowbeta/` dentro de la carpeta del juego y mostrar una notificación del sistema. Config: `externalEffects` (0 preguntar, 1 sí, 2 no).
+
+## Novedades 1.2.0
+- 8 imágenes de miedo (cinta dañada, rojo saturado) usadas en sustos a pantalla completa con estrobo, y fotogramas subliminales.
+- Colores invertidos, inundación roja, efecto de cinta (post-procesado de vanilla), temblor de pantalla.
+- Con permiso: ventanas pequeñas encima de todo (se cierran con un clic o solas), temblor de la ventana del juego y título distorsionado.
+- Comandos nuevos de prueba: /hollow haunt jumpscare | subliminal | invert | redflood | window_swarm | window_shake
