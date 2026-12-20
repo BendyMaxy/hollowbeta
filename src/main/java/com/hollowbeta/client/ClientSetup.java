@@ -12,8 +12,17 @@ import net.minecraftforge.fml.common.Mod;
 public final class ClientSetup {
 
     @SubscribeEvent
+    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(VigiaModel.LAYER, VigiaModel::createBodyLayer);
+        event.registerLayerDefinition(EyesModel.LAYER, EyesModel::createBodyLayer);
+    }
+
+    @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.THE_DOUBLE.get(), DoubleRenderer::new);
+        event.registerEntityRenderer(ModEntities.WATCHER.get(), VigiaRenderer::new);
+        event.registerEntityRenderer(ModEntities.EYES.get(), EyesRenderer::new);
+        event.registerEntityRenderer(ModEntities.SHADE.get(), ShadeRenderer::new);
     }
 
     @SubscribeEvent

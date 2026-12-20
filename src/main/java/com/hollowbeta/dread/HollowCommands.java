@@ -1,7 +1,6 @@
 package com.hollowbeta.dread;
 
 import com.hollowbeta.HollowBeta;
-import com.hollowbeta.expansion.command.ExpansionCommands;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.Commands;
@@ -16,9 +15,10 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Comandos de Hollow Beta original y su expansion 2.0 bajo una sola raiz: /hollow ... */
+/** Comandos para probar el mod (solo operadores): /hollow ... */
 @Mod.EventBusSubscriber(modid = HollowBeta.MODID)
 public final class HollowCommands {
+
     @SubscribeEvent
     public static void register(RegisterCommandsEvent event) {
         List<String> names = new ArrayList<>();
@@ -28,6 +28,10 @@ public final class HollowCommands {
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("enter").executes(c -> {
                     DreadManager.enterHollow(c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("field").executes(c -> {
+                    DreadManager.enterField(c.getSource().getPlayerOrException());
                     return 1;
                 }))
                 .then(Commands.literal("leave").executes(c -> {
@@ -64,16 +68,6 @@ public final class HollowCommands {
                             ItemStack book = Diaries.make(IntegerArgumentType.getInteger(c, "n"));
                             if (!p.getInventory().add(book)) p.drop(book, false);
                             return 1;
-                        })))
-                .then(Commands.literal("field").executes(c ->
-                        ExpansionCommands.enterField(c.getSource().getPlayerOrException())))
-                .then(Commands.literal("return").executes(c ->
-                        ExpansionCommands.returnHome(c.getSource().getPlayerOrException())))
-                .then(Commands.literal("test")
-                        .then(Commands.argument("evento", IntegerArgumentType.integer(0, 15)).executes(c -> {
-                            ServerPlayer p = c.getSource().getPlayerOrException();
-                            int id = IntegerArgumentType.getInteger(c, "evento");
-                            return ExpansionCommands.testEvent(p, id);
                         }))));
     }
 

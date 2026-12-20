@@ -12,7 +12,7 @@ public class FalseScreen extends Screen {
 
     public FalseScreen(int variant) {
         super(Component.empty());
-        this.variant = Math.floorMod(variant, 4);
+        this.variant = Math.floorMod(variant, 6);
     }
 
     @Override
@@ -38,6 +38,20 @@ public class FalseScreen extends Screen {
                     "Se ha forzado la interrupción de una conexión existente", "por el host remoto", "", "(el host eres tú)"};
             case 2 -> new String[]{"Y la tierra estaba desordenada y vacía,",
                     "y las tinieblas estaban sobre la faz del abismo.", "", "Génesis 1:2"};
+            case 4 -> new String[]{"---- Informe de fallo de Minecraft ----", "",
+                    "Descripción: Ticking entity", "",
+                    "java.lang.IllegalStateException: Hay alguien detrás de " + who,
+                    "    at net.minecraft.world.entity.Entity.tick(Entity.java:3:00)",
+                    "    at net.minecraft.world.level.Level.guardTick(Level.java:666)", "",
+                    "(No hay nada que reportar. Ya lo sabemos.)"};
+            case 5 -> {
+                int bx = mc.player != null ? mc.player.blockPosition().getX() >> 4 : 0;
+                int bz = mc.player != null ? mc.player.blockPosition().getZ() >> 4 : 0;
+                yield new String[]{"El mundo está dañado.", "",
+                        "No se pudo leer el chunk [" + bx + ", " + bz + "].",
+                        "Se encontró 1 jugador no registrado en esta zona.", "",
+                        "Buscando copia de seguridad...", "No hay copia de seguridad."};
+            }
             default -> new String[]{"Hola, " + who + ".", "", "Estoy en tu " + ClientHaunt.osName() + ".", "Estoy en tu casa."};
         };
         int y = this.height / 2 - lines.length * 6;

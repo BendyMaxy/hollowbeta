@@ -61,7 +61,27 @@ public final class Haunts {
         DOUBLE(50, 10, 0),
         FAKE_DEATH(55, 4, 0),
         BLINK(60, 7, 0),
-        LAMPS(0, 14, 2);
+        LAMPS(0, 14, 2),
+        // ---- v1.1
+        KNOCK(14, 8, 0),
+        MUSIC_BOX(30, 6, 0),
+        SILENCE(36, 5, 0),
+        STORM(25, 6, 1),
+        ECLIPSE(45, 5, 1),
+        ANIMALS_STARE(22, 6, 1),
+        CROSS(55, 5, 1),
+        TORCH_RED(30, 5, 1),
+        NOTE(42, 5, 0),
+        DARKNESS(40, 6, 0),
+        VERTIGO(48, 4, 0),
+        WATCHER(32, 9, 0),
+        EYES(24, 12, 0),
+        CONGREGATION(65, 5, 0),
+        ROOM_SHIFT(0, 4, 2),
+        EXTERNAL_FILE(45, 4, 0),
+        EXTERNAL_NOTIFY(50, 4, 0),
+        ITEM_SWAP(42, 4, 0),
+        LOOK_BEHIND(52, 3, 0);
 
         public final int minDread;
         public final int weight;
@@ -126,6 +146,25 @@ public final class Haunts {
             case FAKE_DEATH -> fakeDeath(sp);
             case BLINK -> blink(sp);
             case LAMPS -> lamps(sp);
+            case KNOCK -> MoreHaunts.knock(sp);
+            case MUSIC_BOX -> MoreHaunts.musicBox(sp);
+            case SILENCE -> MoreHaunts.silence(sp);
+            case STORM -> MoreHaunts.storm(sp);
+            case ECLIPSE -> MoreHaunts.eclipse(sp);
+            case ANIMALS_STARE -> MoreHaunts.animalsStare(sp);
+            case CROSS -> MoreHaunts.cross(sp);
+            case TORCH_RED -> MoreHaunts.torchRed(sp);
+            case NOTE -> MoreHaunts.note(sp);
+            case DARKNESS -> MoreHaunts.darkness(sp);
+            case VERTIGO -> MoreHaunts.vertigo(sp);
+            case WATCHER -> MoreHaunts.watcher(sp);
+            case EYES -> MoreHaunts.eyes(sp);
+            case CONGREGATION -> MoreHaunts.congregation(sp);
+            case ROOM_SHIFT -> MoreHaunts.roomShift(sp);
+            case EXTERNAL_FILE -> MoreHaunts.externalFile(sp);
+            case EXTERNAL_NOTIFY -> MoreHaunts.externalNotify(sp);
+            case ITEM_SWAP -> MoreHaunts.itemSwap(sp);
+            case LOOK_BEHIND -> MoreHaunts.lookBehind(sp);
         };
     }
 
@@ -137,15 +176,15 @@ public final class Haunts {
                 pos.x, pos.y, pos.z, vol, pitch, sp.getRandom().nextLong()));
     }
 
-    private static Vec3 behindOf(ServerPlayer sp) {
+    static Vec3 behindOf(ServerPlayer sp) {
         Vec3 look = sp.getLookAngle();
         Vec3 back = new Vec3(-look.x, 0.0D, -look.z);
         if (back.lengthSqr() < 1.0E-4D) back = new Vec3(0.0D, 0.0D, 1.0D);
         return back.normalize();
     }
 
-    private static boolean isHollow(ServerPlayer sp) {
-        return sp.level().dimension() == HollowDim.LEVEL;
+    static boolean isHollow(ServerPlayer sp) {
+        return HollowDim.isOurs(sp.level().dimension());
     }
 
     private static String name(ServerPlayer sp) {
@@ -168,7 +207,7 @@ public final class Haunts {
         return null;
     }
 
-    private static List<BlockPos> scan(ServerLevel lvl, BlockPos center, int rad, Predicate<BlockState> test) {
+    static List<BlockPos> scan(ServerLevel lvl, BlockPos center, int rad, Predicate<BlockState> test) {
         List<BlockPos> out = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-rad, -rad / 2, -rad), center.offset(rad, rad / 2, rad))) {
             if (!lvl.isLoaded(p)) continue;
@@ -188,7 +227,8 @@ public final class Haunts {
             SoundEvents.GRAVEL_STEP, SoundEvents.WOODEN_DOOR_OPEN, SoundEvents.WOODEN_DOOR_CLOSE,
             SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, SoundEvents.STONE_STEP,
             SoundEvents.ZOMBIE_AMBIENT, SoundEvents.SKELETON_AMBIENT, SoundEvents.ENDERMAN_STARE,
-            SoundEvents.WARDEN_NEARBY_CLOSE
+            SoundEvents.WARDEN_NEARBY_CLOSE, SoundEvents.CREEPER_PRIMED, SoundEvents.PLAYER_BREATH,
+            SoundEvents.WARDEN_AMBIENT, SoundEvents.WITCH_AMBIENT
     };
 
     static boolean soundBehind(ServerPlayer sp) {
@@ -393,6 +433,12 @@ public final class Haunts {
         opts.add(new String[]{"Legión", "¿Dónde estás?"});
         opts.add(new String[]{"Legión", "¿Quién te dijo que estabas desnudo?"});
         opts.add(new String[]{"Abadón", "La casa está barrida y adornada. Te esperábamos."});
+        opts.add(new String[]{"Elías", "Mira arriba."});
+        opts.add(new String[]{"Elías", "No te des la vuelta."});
+        opts.add(new String[]{"Legión", "Somos " + (3 + r.nextInt(40)) + ". Tú, uno."});
+        opts.add(new String[]{n, "estoy detrás de ti"});
+        opts.add(new String[]{"Abadón", "Génesis 3:9. ¿Dónde estás, " + n + "?"});
+        opts.add(new String[]{"???", "dejaste algo abierto"});
 
         BlockPos resp = sp.getRespawnPosition();
         if (resp != null && sp.getRespawnDimension() == sp.level().dimension()) {
@@ -458,7 +504,7 @@ public final class Haunts {
     }
 
     static boolean falseScreen(ServerPlayer sp) {
-        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.FALSE_SCREEN, sp.getRandom().nextInt(4), ""));
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.FALSE_SCREEN, sp.getRandom().nextInt(6), ""));
         return true;
     }
 

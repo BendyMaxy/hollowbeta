@@ -4,12 +4,11 @@ license="MIT"
 
 [[mods]]
 modId="hollowbeta"
-version="2.0.0"
+version="1.1.0"
 displayName="Hollow Beta"
 description='''
 Terror psicologico analogico con ambientacion Minecraft Beta.
-Incluye El Doble, nuevas presencias, sucesos visuales y la dimension liminal El Campo.
-No es el miedo a un monstruo: es el miedo a que algo sepa tu nombre.
+Una casa barrida y adornada que espera inquilino. No es el miedo a un monstruo: es el miedo a que algo sepa tu nombre.
 '''
 
 [[dependencies.hollowbeta]]

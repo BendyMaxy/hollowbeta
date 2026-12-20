@@ -70,7 +70,7 @@ public final class DreadManager {
 
     public static void sendIntensity(ServerPlayer sp) {
         float dread = getDread(sp);
-        boolean hollow = sp.level().dimension() == HollowDim.LEVEL;
+        boolean hollow = HollowDim.isOurs(sp.level().dimension());
         int shown = (int) (hollow ? Math.max(dread, 60.0F) : dread);
         ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.INTENSITY, shown, ""));
     }
@@ -97,7 +97,7 @@ public final class DreadManager {
             return;
         }
 
-        boolean hollow = sp.level().dimension() == HollowDim.LEVEL;
+        boolean hollow = HollowDim.isOurs(sp.level().dimension());
         int secs = d.getInt("secs") + 1;
         d.putInt("secs", secs);
         if (!Config.ENABLE_HAUNTINGS.get()) return;
@@ -127,6 +127,8 @@ public final class DreadManager {
 
         int dCd = d.getInt("doubleCd");
         if (dCd > 0) d.putInt("doubleCd", dCd - 1);
+        int gCd = d.getInt("ghostCd");
+        if (gCd > 0) d.putInt("ghostCd", gCd - 1);
 
         int cd = d.contains("cd") ? d.getInt("cd") : 90;
         cd--;
@@ -160,11 +162,25 @@ public final class DreadManager {
     @SubscribeEvent
     public static void onDoorUse(PlayerInteractEvent.RightClickBlock e) {
         Level lvl = e.getLevel();
-        if (lvl.dimension() != HollowDim.LEVEL) return;
+        boolean inHollow = lvl.dimension() == HollowDim.LEVEL;
+        boolean inField = lvl.dimension() == HollowDim.FIELD;
+        if (!inHollow && !inField) return;
         if (!lvl.getBlockState(e.getPos()).is(Blocks.IRON_DOOR)) return;
         e.setCanceled(true);
         if (lvl.isClientSide || e.getHand() != InteractionHand.MAIN_HAND) return;
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
+
+        if (inField) {
+            // la puerta del Campo siempre abre... y te devuelve a la casa
+            MinecraftServer server = sp.getServer();
+            if (server == null) return;
+            ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.BLACKOUT, 50, ""));
+            Haunts.playTo(sp, SoundEvents.IRON_DOOR_OPEN, sp.position(), 1.0F, 0.5F);
+            Scheduler.later(server, 24, () -> {
+                if (!sp.isRemoved()) enterHollow(sp);
+            });
+            return;
+        }
 
         if (countDiaries(sp) >= 4) {
             exitThroughDoor(sp);
@@ -214,14 +230,14 @@ public final class DreadManager {
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent e) {
         Player p = e.getPlayer();
-        if (p != null && !p.isCreative() && p.level().dimension() == HollowDim.LEVEL) {
+        if (p != null && !p.isCreative() && HollowDim.isOurs(p.level().dimension())) {
             e.setCanceled(true);
         }
     }
 
     @SubscribeEvent
     public static void onPlace(BlockEvent.EntityPlaceEvent e) {
-        if (e.getEntity() instanceof Player p && !p.isCreative() && p.level().dimension() == HollowDim.LEVEL) {
+        if (e.getEntity() instanceof Player p && !p.isCreative() && HollowDim.isOurs(p.level().dimension())) {
             e.setCanceled(true);
         }
     }
@@ -246,6 +262,27 @@ public final class DreadManager {
                     Component.literal("Habitación 0").withStyle(ChatFormatting.DARK_GRAY)));
             sp.connection.send(new ClientboundSetTitleTextPacket(
                     Component.literal("Despierta.").withStyle(ChatFormatting.DARK_RED)));
+        });
+    }
+
+    public static void enterField(ServerPlayer sp) {
+        MinecraftServer server = sp.getServer();
+        if (server == null) return;
+        ServerLevel field = server.getLevel(HollowDim.FIELD);
+        if (field == null) {
+            HollowBeta.LOGGER.error("La dimension hollowbeta:field no esta cargada (revisa el datapack del mod).");
+            return;
+        }
+        sp.teleportTo(field, HollowDim.FIELD_X, HollowDim.FIELD_Y, HollowDim.FIELD_Z, 180.0F, 0.0F);
+        sp.fallDistance = 0.0F;
+        sendIntensity(sp);
+        Scheduler.later(server, 10, () -> {
+            if (sp.isRemoved()) return;
+            sp.connection.send(new ClientboundSetTitlesAnimationPacket(15, 70, 30));
+            sp.connection.send(new ClientboundSetSubtitleTextPacket(
+                    Component.literal("Afuera no es mejor.").withStyle(ChatFormatting.DARK_GRAY)));
+            sp.connection.send(new ClientboundSetTitleTextPacket(
+                    Component.literal("El Campo").withStyle(ChatFormatting.DARK_RED)));
         });
     }
 
@@ -274,7 +311,7 @@ public final class DreadManager {
     }
 
     /** Dentro de la dimension: te mueve a otra habitacion aleatoria (te pierdes mas). */
-    private static void shuffleInHollow(ServerPlayer sp) {
+    public static void shuffleInHollow(ServerPlayer sp) {
         MinecraftServer server = sp.getServer();
         if (server == null) return;
         ServerLevel hollow = server.getLevel(HollowDim.LEVEL);
@@ -298,12 +335,16 @@ public final class DreadManager {
         MinecraftServer server = sp.getServer();
         if (server == null) return;
         final boolean hollow = sp.level().dimension() == HollowDim.LEVEL;
+        final boolean field = sp.level().dimension() == HollowDim.FIELD;
         ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.BLACKOUT, 70, ""));
         Haunts.playTo(sp, SoundEvents.WARDEN_HEARTBEAT, sp.position(), 1.0F, 0.6F);
         Scheduler.later(server, 20, () -> {
             if (sp.isRemoved()) return;
-            if (hollow) shuffleInHollow(sp);
-            else enterHollow(sp);
+            if (field) enterHollow(sp);
+            else if (hollow) {
+                if (sp.getRandom().nextFloat() < 0.35F) enterField(sp);
+                else shuffleInHollow(sp);
+            } else enterHollow(sp);
         });
     }
 

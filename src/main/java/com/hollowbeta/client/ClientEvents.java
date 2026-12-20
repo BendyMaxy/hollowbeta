@@ -26,19 +26,54 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onFog(ViewportEvent.RenderFog event) {
-        if (!ClientHaunt.inHollow() || event.getType() != FogType.NONE) return;
+        if (event.getType() != FogType.NONE) return;
+        float far = -1.0F;
+        if (ClientHaunt.inField()) {
+            far = 44.0F;
+        } else if (ClientHaunt.inHollow()) {
+            far = 26.0F;
+        } else {
+            float inten = ClientHaunt.intensity();
+            if (inten > 60.0F) far = Math.max(22.0F, event.getFarPlaneDistance() * (1.0F - (inten - 60.0F) / 70.0F));
+            if (ClientHaunt.eclipseTicks > 0) far = far < 0.0F ? 34.0F : Math.min(far, 34.0F);
+        }
+        if (far < 0.0F) return;
         event.setNearPlaneDistance(0.0F);
-        event.setFarPlaneDistance(26.0F);
+        event.setFarPlaneDistance(far);
         event.setFogShape(FogShape.SPHERE);
         event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
-        if (!ClientHaunt.inHollow()) return;
-        event.setRed(0.10F);
-        event.setGreen(0.09F);
-        event.setBlue(0.06F);
+        if (ClientHaunt.inField()) {
+            event.setRed(0.10F);
+            event.setGreen(0.10F);
+            event.setBlue(0.14F);
+        } else if (ClientHaunt.inHollow()) {
+            event.setRed(0.10F);
+            event.setGreen(0.09F);
+            event.setBlue(0.06F);
+        } else if (ClientHaunt.eclipseTicks > 0) {
+            event.setRed(0.20F);
+            event.setGreen(0.02F);
+            event.setBlue(0.02F);
+        }
+    }
+
+    /** El campo de vision "respira" y tiembla con el miedo. */
+    @SubscribeEvent
+    public static void onFov(ViewportEvent.ComputeFov event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        float inten = ClientHaunt.intensity();
+        if (ClientHaunt.inHollow()) inten = Math.max(inten, 55.0F);
+        if (inten <= 40.0F && ClientHaunt.glitchTicks <= 0) return;
+        double t = (mc.level.getGameTime() + event.getPartialTick()) / 20.0D;
+        double amp = Math.max(0.0D, (inten - 40.0D) / 60.0D) * 2.2D;
+        double fov = event.getFOV() + Math.sin(t * 1.3D) * amp;
+        if (ClientHaunt.glitchTicks > 0) fov += (ClientHaunt.RAND.nextDouble() - 0.5D) * 6.0D;
+        event.setFOV(fov);
     }
 
     @SubscribeEvent
@@ -60,9 +95,13 @@ public final class ClientEvents {
     /** En la dimension liminal no suena musica: solo silencio y zumbido. */
     @SubscribeEvent
     public static void onSound(PlaySoundEvent event) {
-        if (!ClientHaunt.inHollow()) return;
         SoundInstance s = event.getSound();
-        if (s != null && s.getSource() == SoundSource.MUSIC) {
+        if (s == null) return;
+        if (ClientHaunt.silenceTicks > 0) {
+            event.setSound(null); // silencio total
+            return;
+        }
+        if (ClientHaunt.inHollow() && s.getSource() == SoundSource.MUSIC) {
             event.setSound(null);
         }
     }

@@ -48,7 +48,7 @@ public class HollowGenerator extends ChunkGenerator {
     private static final int FLOOR = 60;
     private static final int WALL_TOP = 79;
 
-    private enum Kind { EMPTY, PILLARS, POOL, HALL, CHURCH, DOOR, HOME }
+    private enum Kind { EMPTY, PILLARS, POOL, HALL, CHURCH, DOOR, HOME, LIBRARY, CLASSROOM, WAITING, VOID_HALL, FLOODED, WELL }
 
     private record Palette(BlockState wall, BlockState floor, BlockState ceil, BlockState pillar) {}
 
@@ -64,7 +64,19 @@ public class HollowGenerator extends ChunkGenerator {
                     Blocks.OAK_PLANKS.defaultBlockState(), Blocks.OAK_LOG.defaultBlockState()),
             // 3: hospital
             new Palette(Blocks.WHITE_WOOL.defaultBlockState(), Blocks.LIGHT_GRAY_WOOL.defaultBlockState(),
-                    Blocks.WHITE_WOOL.defaultBlockState(), Blocks.WHITE_WOOL.defaultBlockState())
+                    Blocks.WHITE_WOOL.defaultBlockState(), Blocks.WHITE_WOOL.defaultBlockState()),
+            // 4: azulejos de piscina
+            new Palette(Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState(), Blocks.WHITE_TERRACOTTA.defaultBlockState(),
+                    Blocks.QUARTZ_BLOCK.defaultBlockState(), Blocks.QUARTZ_BLOCK.defaultBlockState()),
+            // 5: ladrillo rojo oscuro
+            new Palette(Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.RED_NETHER_BRICKS.defaultBlockState(),
+                    Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.RED_NETHER_BRICKS.defaultBlockState()),
+            // 6: sotano humedo
+            new Palette(Blocks.MOSSY_COBBLESTONE.defaultBlockState(), Blocks.GRAVEL.defaultBlockState(),
+                    Blocks.MOSSY_COBBLESTONE.defaultBlockState(), Blocks.MOSSY_COBBLESTONE.defaultBlockState()),
+            // 7: negro pulido
+            new Palette(Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState(),
+                    Blocks.BLACKSTONE.defaultBlockState(), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState())
     };
 
     public HollowGenerator(BiomeSource source) {
@@ -95,11 +107,17 @@ public class HollowGenerator extends ChunkGenerator {
         if (cx == 2 && cz == 0) return Kind.DOOR;
         if (isChurchSpot(cx, cz)) return Kind.CHURCH;
         double r = rnd(cx, cz, 2);
-        if (r < 0.42D) return Kind.EMPTY;
-        if (r < 0.57D) return Kind.PILLARS;
-        if (r < 0.67D) return Kind.POOL;
-        if (r < 0.85D) return Kind.HALL;
-        if (r < 0.93D) return Kind.CHURCH;
+        if (r < 0.28D) return Kind.EMPTY;
+        if (r < 0.38D) return Kind.PILLARS;
+        if (r < 0.44D) return Kind.POOL;
+        if (r < 0.56D) return Kind.HALL;
+        if (r < 0.62D) return Kind.CHURCH;
+        if (r < 0.69D) return Kind.LIBRARY;
+        if (r < 0.75D) return Kind.CLASSROOM;
+        if (r < 0.81D) return Kind.WAITING;
+        if (r < 0.87D) return Kind.VOID_HALL;
+        if (r < 0.93D) return Kind.FLOODED;
+        if (r < 0.97D) return Kind.WELL;
         return Kind.EMPTY;
     }
 
@@ -115,6 +133,9 @@ public class HollowGenerator extends ChunkGenerator {
     private static Palette paletteOf(int cx, int cz, Kind kind) {
         if (kind == Kind.HOME) return PALETTES[2];
         int idx = (int) ((hash(Math.floorDiv(cx, 4), Math.floorDiv(cz, 4), 3) >>> 1) % PALETTES.length);
+        if (rnd(cx, cz, 7) < 0.08D) {
+            idx = (int) ((hash(cx, cz, 8) >>> 1) % PALETTES.length); // una sala "equivocada" en su barrio
+        }
         return PALETTES[idx];
     }
 
@@ -123,6 +144,10 @@ public class HollowGenerator extends ChunkGenerator {
             case CHURCH -> 75;
             case DOOR -> 67;
             case POOL -> 66;
+            case LIBRARY -> 68;
+            case VOID_HALL -> 78;
+            case WELL -> 70;
+            case FLOODED -> 66;
             default -> 65;
         };
     }
@@ -194,9 +219,14 @@ public class HollowGenerator extends ChunkGenerator {
 
                 // techo (con lamparas)
                 BlockState ceil = pal.ceil();
-                if (kind != Kind.CHURCH && isLampSpot(lx, lz)) {
-                    boolean lit = kind == Kind.HOME || rnd(x, z, 30) >= 0.25D;
+                boolean lampHere = kind == Kind.VOID_HALL ? (lx == 8 && lz == 8) : isLampSpot(lx, lz);
+                if (kind != Kind.CHURCH && lampHere) {
+                    boolean lit = kind == Kind.HOME || kind == Kind.VOID_HALL
+                            || (kind != Kind.FLOODED && rnd(x, z, 30) >= 0.25D);
                     ceil = Blocks.REDSTONE_LAMP.defaultBlockState().setValue(BlockStateProperties.LIT, lit);
+                }
+                if (kind == Kind.WELL && lx >= 7 && lx <= 9 && lz >= 7 && lz <= 9) {
+                    ceil = air; // un agujero en el techo: arriba solo hay oscuridad
                 }
                 set(chunk, m, x, ceilY, z, ceil);
 
@@ -273,6 +303,52 @@ public class HollowGenerator extends ChunkGenerator {
                             set(chunk, m, x, FLOOR + 2, z, Blocks.BOOKSHELF.defaultBlockState());
                         }
                         if (lx == 12 && lz == 13) set(chunk, m, x, FLOOR + 1, z, torch);
+                    }
+                    case LIBRARY -> {
+                        boolean row = lx == 3 || lx == 4 || lx == 7 || lx == 8 || lx == 11 || lx == 12;
+                        if (row && lz >= 2 && lz <= 13 && lz != 7 && lz != 8) {
+                            for (int y = FLOOR + 1; y <= FLOOR + 3; y++) set(chunk, m, x, y, z, Blocks.BOOKSHELF.defaultBlockState());
+                        }
+                        if (lx == 14 && lz == 14) set(chunk, m, x, FLOOR + 1, z, Blocks.LECTERN.defaultBlockState());
+                    }
+                    case CLASSROOM -> {
+                        if ((lx == 4 || lx == 7 || lx == 10) && (lz == 3 || lz == 5 || lz == 10 || lz == 12)) {
+                            set(chunk, m, x, FLOOR + 1, z, slab);
+                            set(chunk, m, x, FLOOR + 1, z + 1, chair.setValue(StairBlock.FACING, Direction.NORTH));
+                        }
+                        if (lx == 15 && ((lz >= 2 && lz <= 5) || (lz >= 10 && lz <= 13))) {
+                            set(chunk, m, x, FLOOR + 2, z, Blocks.BLACK_WOOL.defaultBlockState());
+                            set(chunk, m, x, FLOOR + 3, z, Blocks.BLACK_WOOL.defaultBlockState());
+                        }
+                    }
+                    case WAITING -> {
+                        boolean ringX = (lz == 2 || lz == 13) && lx >= 2 && lx <= 13 && !(lx >= 6 && lx <= 9);
+                        boolean ringZ = (lx == 2 || lx == 13) && lz >= 2 && lz <= 13 && !(lz >= 6 && lz <= 9);
+                        if (ringX || ringZ) {
+                            Direction face = lz == 2 ? Direction.SOUTH : lz == 13 ? Direction.NORTH
+                                    : lx == 2 ? Direction.EAST : Direction.WEST;
+                            set(chunk, m, x, FLOOR + 1, z, chair.setValue(StairBlock.FACING, face));
+                        }
+                        if (lx == 8 && lz == 8) set(chunk, m, x, FLOOR + 1, z, Blocks.JUKEBOX.defaultBlockState());
+                    }
+                    case VOID_HALL -> {
+                        if (lx == 8 && lz == 8) set(chunk, m, x, FLOOR + 1, z, chair);
+                    }
+                    case FLOODED -> {
+                        set(chunk, m, x, FLOOR, z, water);
+                        set(chunk, m, x, FLOOR - 1, z, stone);
+                        if (rnd(x, z, 40) < 0.03D) set(chunk, m, x, FLOOR, z, slab);
+                    }
+                    case WELL -> {
+                        int dx = Math.abs(lx - 8);
+                        int dz = Math.abs(lz - 8);
+                        int ring = Math.max(dx, dz);
+                        if (ring <= 1) {
+                            set(chunk, m, x, FLOOR, z, air);
+                            for (int y = FLOOR - 3; y < FLOOR; y++) set(chunk, m, x, y, z, water);
+                        } else if (ring == 2) {
+                            set(chunk, m, x, FLOOR + 1, z, Blocks.COBBLESTONE_WALL.defaultBlockState());
+                        }
                     }
                     default -> {
                         if (hasChair && lx == 12 && lz == 5) set(chunk, m, x, FLOOR + 1, z, chair);

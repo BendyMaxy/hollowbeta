@@ -16,6 +16,10 @@ public class HauntPacket {
     public static final int WINDOW_TITLE = 3;  // text = titulo de la ventana
     public static final int WHISPER = 4;       // value = variante de susurro local
     public static final int BLACKOUT = 6;      // value = ticks de pantalla negra
+    public static final int FILE = 7;          // value = variante de archivo (solo si el jugador acepto)
+    public static final int NOTIFY = 8;        // value = variante de notificacion del sistema
+    public static final int SILENCE = 9;       // value = ticks de silencio total
+    public static final int ECLIPSE = 10;      // value = ticks de eclipse rojo
 
     public final int type;
     public final int value;

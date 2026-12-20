@@ -58,6 +58,39 @@ public final class HauntOverlay {
             }
         }
 
+        // tinte calido de cinta vieja en las dimensiones del mod + linea de tracking
+        if (hollow && mc.level != null) {
+            g.fill(0, 0, w, h, ClientHaunt.inField() ? 0x16203050 : 0x1A604020);
+            long gt = mc.level.getGameTime();
+            int ty = (int) ((gt * 3L) % (h + 120L)) - 60;
+            if (((gt / 200L) % 3L) == 0L) {
+                g.fill(0, ty, w, ty + 6, 0x22FFFFFF);
+                g.fill(0, ty + 6, w, ty + 8, 0x18000000);
+            }
+        }
+
+        // ruido de pelicula
+        if (inten > 45.0F) {
+            int specks = (int) ((inten - 45.0F) * 0.9F);
+            for (int i = 0; i < specks; i++) {
+                int sx = r.nextInt(Math.max(1, w));
+                int sy = r.nextInt(Math.max(1, h));
+                g.fill(sx, sy, sx + 1 + r.nextInt(2), sy + 1, (r.nextBoolean() ? 0x55FFFFFF : 0x66000000));
+            }
+        }
+
+        // eclipse rojo
+        if (ClientHaunt.eclipseTicks > 0) {
+            float total = Math.max(1, ClientHaunt.eclipseTotal);
+            float left = ClientHaunt.eclipseTicks;
+            float fade = Math.min(1.0F, Math.min(left, total - left) / 60.0F);
+            int a = (int) (Mth.clamp(fade, 0.0F, 1.0F) * 150.0F);
+            g.fill(0, 0, w, h, (a << 24) | 0x300000);
+            int edge = (int) (a * 0.6F);
+            g.fill(0, 0, w, h / 10, (edge << 24) | 0x600000);
+            g.fill(0, h - h / 10, w, h, (edge << 24) | 0x600000);
+        }
+
         // marca de tiempo estilo VHS (siempre en la dimension liminal, o durante glitches fuertes)
         if (hollow || (inten > 60.0F && glitch > 0)) {
             boolean blink = (mc.level != null && (mc.level.getGameTime() / 10) % 2 == 0);

@@ -73,7 +73,7 @@ public final class Diaries {
         return bookOf("Última entrada", playerName, pages);
     }
 
-    private static ItemStack bookOf(String title, String author, String[] pages) {
+    static ItemStack bookOf(String title, String author, String[] pages) {
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         CompoundTag tag = book.getOrCreateTag();
         tag.putString("title", title);

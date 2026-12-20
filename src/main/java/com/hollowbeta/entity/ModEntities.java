@@ -22,9 +22,33 @@ public final class ModEntities {
                     .fireImmune()
                     .build("the_double"));
 
+    public static final RegistryObject<EntityType<WatcherEntity>> WATCHER = ENTITIES.register("watcher",
+            () -> EntityType.Builder.of(WatcherEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 2.9F)
+                    .clientTrackingRange(16)
+                    .fireImmune()
+                    .build("watcher"));
+
+    public static final RegistryObject<EntityType<EyesEntity>> EYES = ENTITIES.register("eyes",
+            () -> EntityType.Builder.of(EyesEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.3F)
+                    .clientTrackingRange(12)
+                    .fireImmune()
+                    .build("eyes"));
+
+    public static final RegistryObject<EntityType<ShadeEntity>> SHADE = ENTITIES.register("shade",
+            () -> EntityType.Builder.of(ShadeEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(12)
+                    .fireImmune()
+                    .build("shade"));
+
     @SubscribeEvent
     public static void attributes(EntityAttributeCreationEvent event) {
         event.put(THE_DOUBLE.get(), DoubleEntity.createAttributes().build());
+        event.put(WATCHER.get(), GhostEntity.createAttributes().build());
+        event.put(EYES.get(), GhostEntity.createAttributes().build());
+        event.put(SHADE.get(), GhostEntity.createAttributes().build());
     }
 
     private ModEntities() {}
