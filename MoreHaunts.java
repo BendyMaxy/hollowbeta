@@ -501,5 +501,10 @@ public final class MoreHaunts {
         return true;
     }
 
+    static boolean virus(ServerPlayer sp) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.VIRUS, 0, ""));
+        return true;
+    }
+
     private MoreHaunts() {}
 }

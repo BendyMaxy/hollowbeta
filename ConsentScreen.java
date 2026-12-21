@@ -23,7 +23,7 @@ public class ConsentScreen extends Screen {
     @Override
     protected void init() {
         int cx = this.width / 2;
-        int y = this.height / 2 + 74;
+        int y = this.height / 2 + 80;
         this.addRenderableWidget(Button.builder(Component.literal("Sí, asústame"), b -> choose(1))
                 .bounds(cx - 154, y, 150, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("No, gracias"), b -> choose(2))
@@ -56,7 +56,7 @@ public class ConsentScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(g);
         int cx = this.width / 2;
-        int y = this.height / 2 - 86;
+        int y = this.height / 2 - 92;
         g.drawCenteredString(this.font, "Hollow Beta: efectos fuera del juego", cx, y, 0xFFCC3333);
         String[] lines = {
                 "¿Quieres que el mod intente asustarte también 'fuera' de Minecraft?",
@@ -67,6 +67,7 @@ public class ConsentScreen extends Screen {
                 "  3) Abrir ventanas con imágenes de miedo y una pantalla completa de ~5 segundos.",
                 "  4) Mostrarte datos que el juego ya ve de tu PC (usuario, equipo, mundos, hora).",
                 "  5) Hacer temblar la ventana del juego y cambiar su título.",
+                "  6) Simular un 'virus' FALSO a pantalla completa (solo animación, no hace nada real).",
                 "",
                 "Todo se cierra con un clic o solo. Nada se guarda ni se envía por internet.",
                 "NO cambia tu fondo de pantalla, ni mueve tu mouse, ni toca tus archivos o programas.",

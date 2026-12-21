@@ -27,6 +27,7 @@ public class HauntPacket {
     public static final int SWARM = 15;        // ventanas del sistema (solo con permiso)
     public static final int SCAN = 17;         // "escaneo" con datos locales (solo con permiso)
     public static final int TAKEOVER = 18;     // pantalla completa temporal (solo con permiso)
+    public static final int VIRUS = 19;        // "virus" falso a pantalla completa (solo con permiso)
     public static final int SHAKE = 16;        // temblor de la ventana del juego (solo con permiso)
 
     public final int type;

@@ -76,3 +76,4 @@ Elías abrió el mundo "Génesis" de su padre pastor, ya fallecido, en un Beta 1
 - Parálisis temporal, latido continuo con el miedo alto, tics de cámara, ojos en los bordes de la pantalla.
 - Con permiso: escaneo con datos locales de tu PC y pantalla completa de ~5 s (no cambia el fondo real). Config nueva: externalEffectsV2.
 - Comandos de prueba: /hollow haunt crawler | paralysis | scan | takeover
+- 2.1.0: "virus" falso a pantalla completa (`/hollow haunt virus`): solo animación, se cierra con un clic o a los 14 s.

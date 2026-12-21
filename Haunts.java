@@ -93,7 +93,8 @@ public final class Haunts {
         CRAWLER(38, 8, 0),
         PARALYSIS(50, 4, 0),
         SCAN(48, 4, 0),
-        TAKEOVER(62, 3, 0);
+        TAKEOVER(62, 3, 0),
+        VIRUS(56, 4, 0);
 
         public final int minDread;
         public final int weight;
@@ -187,6 +188,7 @@ public final class Haunts {
             case PARALYSIS -> MoreHaunts.paralysis(sp);
             case SCAN -> MoreHaunts.scan(sp);
             case TAKEOVER -> MoreHaunts.takeover(sp);
+            case VIRUS -> MoreHaunts.virus(sp);
         };
         if (ok) DreadManager.markScare(sp);
         return ok;

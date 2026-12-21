@@ -74,7 +74,7 @@ public final class ClientHaunt {
                 eclipseTotal = Math.max(1, eclipseTicks);
             }
             case HauntPacket.FILE, HauntPacket.NOTIFY, HauntPacket.SWARM, HauntPacket.SHAKE,
-                 HauntPacket.SCAN, HauntPacket.TAKEOVER -> external(mc, p);
+                 HauntPacket.SCAN, HauntPacket.TAKEOVER, HauntPacket.VIRUS -> external(mc, p);
             case HauntPacket.JUMPSCARE -> {
                 scareImg = Math.floorMod(p.value, 8);
                 scareTotal = 26;
@@ -139,6 +139,8 @@ public final class ClientHaunt {
             startShake(mc, p.value);
         } else if (p.type == HauntPacket.SCAN) {
             ExternalEffects.scan(whoAmI(mc), LocalInfo.lines(mc));
+        } else if (p.type == HauntPacket.VIRUS) {
+            ExternalEffects.fakeVirus(whoAmI(mc));
         } else if (p.type == HauntPacket.TAKEOVER) {
             ExternalEffects.takeover(p.value, whoAmI(mc));
         }
