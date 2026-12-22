@@ -1,0 +1,69 @@
+{
+  "targets": [
+    "swap"
+  ],
+  "passes": [
+    {
+      "name": "hollowbeta:grade",
+      "intarget": "minecraft:main",
+      "outtarget": "swap",
+      "uniforms": [
+        {
+          "name": "Saturation",
+          "values": [
+            2.8
+          ]
+        },
+        {
+          "name": "Tint",
+          "values": [
+            1.3,
+            0.9,
+            0.9
+          ]
+        },
+        {
+          "name": "Contrast",
+          "values": [
+            1.18
+          ]
+        },
+        {
+          "name": "Aberration",
+          "values": [
+            0.08
+          ]
+        },
+        {
+          "name": "Grain",
+          "values": [
+            0.06
+          ]
+        },
+        {
+          "name": "Wobble",
+          "values": [
+            0.0015
+          ]
+        },
+        {
+          "name": "Vignette",
+          "values": [
+            0.55
+          ]
+        },
+        {
+          "name": "Posterize",
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blit",
+      "intarget": "swap",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}
