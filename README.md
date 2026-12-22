@@ -77,3 +77,11 @@ Elías abrió el mundo "Génesis" de su padre pastor, ya fallecido, en un Beta 1
 - Con permiso: escaneo con datos locales de tu PC y pantalla completa de ~5 s (no cambia el fondo real). Config nueva: externalEffectsV2.
 - Comandos de prueba: /hollow haunt crawler | paralysis | scan | takeover
 - 2.1.0: "virus" falso a pantalla completa (`/hollow haunt virus`): solo animación, se cierra con un clic o a los 14 s.
+
+## 3.0
+- Historia completa: inicio, 17 mundos (Habitación 0, El Campo y 15 capas), final con créditos.
+- En cada capa: busca el cofre con el archivo (altar de obsidiana) y usa la puerta de hierro.
+- 7 criaturas nuevas que te arrastran a los mundos; texturas y modelos rehechos.
+- Saturación real del juego por mundo (filtro propio), ventanas "virus" dentro del juego.
+- Comandos: /hollow layer <1-15>, /hollow ending, /hollow intro, /hollow enter|field|leave, /hollow haunt <nombre>.
+- Empieza en un mundo NUEVO.
