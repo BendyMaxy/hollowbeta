@@ -36,7 +36,10 @@ import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
 
 import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.UUID;
 import java.util.Set;
 
 /**
@@ -81,6 +84,12 @@ public final class DreadManager {
     public static void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || e.side != LogicalSide.SERVER) return;
         if (!(e.player instanceof ServerPlayer sp)) return;
+        if (sp.getY() < 40.0D && com.hollowbeta.world.Realms.isOurs(sp.level().dimension())) {
+            com.hollowbeta.world.Realms.Realm here = com.hollowbeta.world.Realms.byKey(sp.level().dimension());
+            sp.fallDistance = 0.0F;
+            Story.enter(sp, here.index()); // el vacio te devuelve al principio de la capa
+            return;
+        }
         if (sp.tickCount % 20 != 0) return;
         tickSecond(sp);
     }
@@ -100,6 +109,9 @@ public final class DreadManager {
         boolean hollow = HollowDim.isOurs(sp.level().dimension());
         int secs = d.getInt("secs") + 1;
         d.putInt("secs", secs);
+        int dg = d.getInt("dragCd");
+        if (dg > 0) d.putInt("dragCd", dg - 1);
+        if (!hollow && Config.ENABLE_HAUNTINGS.get()) Story.tickIntro(sp, secs);
         if (!Config.ENABLE_HAUNTINGS.get()) return;
         if (!hollow && secs < Config.GRACE_SECONDS.get()) return;
 
@@ -111,6 +123,7 @@ public final class DreadManager {
         if (hollow) {
             delta = 0.35F;
         } else {
+            if (!d.getBoolean("ended")) delta += 0.10F;
             int light = lvl.getMaxLocalRawBrightness(sp.blockPosition());
             boolean night = lvl.isNight();
             if (light <= 4) delta += 0.12F;
@@ -121,12 +134,15 @@ public final class DreadManager {
             if (company) delta -= 0.05F;
             if (!night && light >= 12) delta -= 0.10F;
         }
+        if (hollow) rememberFinds(sp, d);
         dread = Mth.clamp(dread + (float) (delta * mult), 0.0F, 100.0F);
         d.putFloat("dread", dread);
         if (secs % 5 == 0) sendIntensity(sp);
 
         int dCd = d.getInt("doubleCd");
         if (dCd > 0) d.putInt("doubleCd", dCd - 1);
+        int fCd = d.getInt("flinchCd");
+        if (fCd > 0) d.putInt("flinchCd", fCd - 1);
         int gCd = d.getInt("ghostCd");
         if (gCd > 0) d.putInt("ghostCd", gCd - 1);
 
@@ -164,20 +180,26 @@ public final class DreadManager {
         Level lvl = e.getLevel();
         boolean inHollow = lvl.dimension() == HollowDim.LEVEL;
         boolean inField = lvl.dimension() == HollowDim.FIELD;
-        if (!inHollow && !inField) return;
+        com.hollowbeta.world.Realms.Realm realmHere = com.hollowbeta.world.Realms.byKey(lvl.dimension());
+        if (realmHere == null) return;
         if (!lvl.getBlockState(e.getPos()).is(Blocks.IRON_DOOR)) return;
         e.setCanceled(true);
         if (lvl.isClientSide || e.getHand() != InteractionHand.MAIN_HAND) return;
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
 
+        if (realmHere.isGenerated()) {
+            if (!lvl.getBlockState(e.getPos()).is(Blocks.IRON_DOOR)) return;
+            Story.useDoor(sp, realmHere);
+            return;
+        }
         if (inField) {
-            // la puerta del Campo siempre abre... y te devuelve a la casa
+            // la puerta del Campo abre hacia la primera capa
             MinecraftServer server = sp.getServer();
             if (server == null) return;
             ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.BLACKOUT, 50, ""));
             Haunts.playTo(sp, SoundEvents.IRON_DOOR_OPEN, sp.position(), 1.0F, 0.5F);
             Scheduler.later(server, 24, () -> {
-                if (!sp.isRemoved()) enterHollow(sp);
+                if (!sp.isRemoved()) Story.enter(sp, com.hollowbeta.world.Realms.FIRST);
             });
             return;
         }
@@ -191,11 +213,21 @@ public final class DreadManager {
         }
     }
 
-    private static int countDiaries(ServerPlayer sp) {
+    /** Los diarios y archivos encontrados se recuerdan aunque mueras y pierdas el inventario. */
+    private static void rememberFinds(ServerPlayer sp, CompoundTag d) {
+        int mask = d.getInt("diaryMask");
         Set<Integer> found = new HashSet<>();
         for (ItemStack s : sp.getInventory().items) check(s, found);
         for (ItemStack s : sp.getInventory().offhand) check(s, found);
-        return found.size();
+        for (int n : found) mask |= 1 << n;
+        d.putInt("diaryMask", mask);
+        com.hollowbeta.world.Realms.Realm r = com.hollowbeta.world.Realms.byKey(sp.level().dimension());
+        if (r != null && r.isGenerated() && Logs.has(sp, r.index())) d.putBoolean("log" + r.index(), true);
+    }
+
+    private static int countDiaries(ServerPlayer sp) {
+        rememberFinds(sp, data(sp));
+        return Integer.bitCount(data(sp).getInt("diaryMask"));
     }
 
     private static void check(ItemStack s, Set<Integer> found) {
@@ -207,21 +239,12 @@ public final class DreadManager {
     private static void exitThroughDoor(ServerPlayer sp) {
         MinecraftServer server = sp.getServer();
         if (server == null) return;
-        ItemStack book = Diaries.finalEntry(sp.getGameProfile().getName());
-        if (!sp.getInventory().add(book)) sp.drop(book, false);
         ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.BLACKOUT, 90, ""));
         Haunts.playTo(sp, SoundEvents.IRON_DOOR_OPEN, sp.position(), 1.0F, 0.5F);
         Scheduler.later(server, 40, () -> {
             if (sp.isRemoved()) return;
-            leaveHollow(sp);
+            Story.enter(sp, com.hollowbeta.world.Realms.FIELD);
             setDread(sp, 70.0F);
-            CompoundTag d = data(sp);
-            d.putInt("exits", d.getInt("exits") + 1);
-            Scheduler.later(server, 200, () -> {
-                if (!sp.isRemoved() && sp.level().dimension() == Level.OVERWORLD) {
-                    Haunts.spawnDouble(sp, 10.0D, false); // te estaban esperando afuera
-                }
-            });
         });
     }
 
@@ -314,8 +337,9 @@ public final class DreadManager {
     public static void shuffleInHollow(ServerPlayer sp) {
         MinecraftServer server = sp.getServer();
         if (server == null) return;
-        ServerLevel hollow = server.getLevel(HollowDim.LEVEL);
-        if (hollow == null) return;
+        ServerLevel hollow = (ServerLevel) sp.level();
+        com.hollowbeta.world.Realms.Realm here = com.hollowbeta.world.Realms.byKey(hollow.dimension());
+        if (here == null || here.index() == com.hollowbeta.world.Realms.LAST) return;
         int cx = 0;
         int cz = 0;
         while (cx == 0 && cz == 0) {
@@ -334,6 +358,11 @@ public final class DreadManager {
         }
         MinecraftServer server = sp.getServer();
         if (server == null) return;
+        com.hollowbeta.world.Realms.Realm r = com.hollowbeta.world.Realms.byKey(sp.level().dimension());
+        if (r != null && r.isGenerated()) {
+            Story.drag(sp, d);
+            return;
+        }
         final boolean hollow = sp.level().dimension() == HollowDim.LEVEL;
         final boolean field = sp.level().dimension() == HollowDim.FIELD;
         MoreHaunts.scare(sp, 4 + sp.getRandom().nextInt(2) * 2);
@@ -345,6 +374,46 @@ public final class DreadManager {
                 if (sp.getRandom().nextFloat() < 0.35F) enterField(sp);
                 else shuffleInHollow(sp);
             } else enterHollow(sp);
+        });
+    }
+
+    // ------------------------------------------------------------------ "te vi voltear"
+
+    private static final Map<UUID, Float> LAST_YAW = new HashMap<>();
+    private static final Map<UUID, Integer> LAST_SCARE = new HashMap<>();
+
+    /** Se llama cada vez que ocurre un susto: durante un instante vigilamos como reaccionas. */
+    public static void markScare(ServerPlayer sp) {
+        LAST_SCARE.put(sp.getUUID(), sp.tickCount);
+    }
+
+    @SubscribeEvent
+    public static void onReactionTick(TickEvent.PlayerTickEvent e) {
+        if (e.phase != TickEvent.Phase.END || e.side != LogicalSide.SERVER) return;
+        if (!(e.player instanceof ServerPlayer sp) || sp.isSpectator()) return;
+        UUID id = sp.getUUID();
+        float yaw = sp.getYRot();
+        Float last = LAST_YAW.put(id, yaw);
+        if (last == null) return;
+        Integer t = LAST_SCARE.get(id);
+        if (t == null || sp.tickCount - t > 16 || sp.tickCount - t < 2) return;
+        if (Math.abs(Mth.wrapDegrees(yaw - last)) < 18.0F) return;
+        CompoundTag d = data(sp);
+        if (d.getInt("flinchCd") > 0 || !Config.ENABLE_HAUNTINGS.get()) return;
+        LAST_SCARE.remove(id);
+        d.putInt("flinchCd", 28);
+        flinch(sp);
+    }
+
+    private static void flinch(ServerPlayer sp) {
+        MinecraftServer server = sp.getServer();
+        if (server == null) return;
+        String n = sp.getGameProfile().getName();
+        setDread(sp, getDread(sp) + 3.0F);
+        sp.displayClientMessage(Component.literal("Te vi voltear, " + n + ".").withStyle(ChatFormatting.DARK_RED), true);
+        Haunts.playTo(sp, SoundEvents.WARDEN_HEARTBEAT, sp.position(), 1.0F, 1.1F);
+        Scheduler.later(server, 25, () -> {
+            if (!sp.isRemoved() && sp.getRandom().nextFloat() < 0.55F) MoreHaunts.crawlerWhereYouLook(sp);
         });
     }
 

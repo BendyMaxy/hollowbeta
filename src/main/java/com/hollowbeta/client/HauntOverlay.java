@@ -42,79 +42,14 @@ public final class HauntOverlay {
             }
         }
 
-        // lineas de barrido de cinta de video
-        if (inten > 35.0F || glitch > 0) {
-            for (int y = 0; y < h; y += 3) {
-                g.fill(0, y, w, y + 1, 0x28000000);
-            }
+        // la "infeccion": ventanas viejas que se abren solas dentro del juego y un cursor que no es tuyo
+        if (hollow || inten > 40.0F || glitch > 0) {
+            virus(mc, g, w, h, inten, glitch);
         }
 
-        // glitch: barras de color desplazadas
-        if (glitch > 0) {
-            int bars = 5 + r.nextInt(6);
-            for (int i = 0; i < bars; i++) {
-                int y = r.nextInt(Math.max(1, h));
-                int bh = 2 + r.nextInt(14);
-                int x1 = r.nextInt(Math.max(1, w / 3));
-                int x2 = w - r.nextInt(Math.max(1, w / 3));
-                int color = (i % 2 == 0) ? 0x55FF0033 : 0x5500FFEE;
-                g.fill(x1, y, x2, y + bh, color);
-            }
-            if (r.nextInt(4) == 0) {
-                g.fill(0, 0, w, h, 0x18FFFFFF);
-            }
-        }
-
-        // tinte calido de cinta vieja en las dimensiones del mod + linea de tracking
+        // marca de sesion (solo en los mundos del mod)
         if (hollow && mc.level != null) {
-            g.fill(0, 0, w, h, ClientHaunt.inField() ? 0x16203050 : 0x1A604020);
-            long gt = mc.level.getGameTime();
-            int ty = (int) ((gt * 3L) % (h + 120L)) - 60;
-            if (((gt / 200L) % 3L) == 0L) {
-                g.fill(0, ty, w, ty + 6, 0x22FFFFFF);
-                g.fill(0, ty + 6, w, ty + 8, 0x18000000);
-            }
-        }
-
-        // ruido de pelicula
-        if (inten > 45.0F) {
-            int specks = (int) ((inten - 45.0F) * 0.9F);
-            for (int i = 0; i < specks; i++) {
-                int sx = r.nextInt(Math.max(1, w));
-                int sy = r.nextInt(Math.max(1, h));
-                g.fill(sx, sy, sx + 1 + r.nextInt(2), sy + 1, (r.nextBoolean() ? 0x55FFFFFF : 0x66000000));
-            }
-        }
-
-        // eclipse rojo
-        if (ClientHaunt.eclipseTicks > 0) {
-            float total = Math.max(1, ClientHaunt.eclipseTotal);
-            float left = ClientHaunt.eclipseTicks;
-            float fade = Math.min(1.0F, Math.min(left, total - left) / 60.0F);
-            int a = (int) (Mth.clamp(fade, 0.0F, 1.0F) * 150.0F);
-            g.fill(0, 0, w, h, (a << 24) | 0x300000);
-            int edge = (int) (a * 0.6F);
-            g.fill(0, 0, w, h / 10, (edge << 24) | 0x600000);
-            g.fill(0, h - h / 10, w, h, (edge << 24) | 0x600000);
-        }
-
-        // marca de tiempo estilo VHS (siempre en la dimension liminal, o durante glitches fuertes)
-        if (hollow || (inten > 60.0F && glitch > 0)) {
-            boolean blink = (mc.level != null && (mc.level.getGameTime() / 10) % 2 == 0);
-            g.drawString(mc.font, "PLAY >", 20, 18, 0xFFE0E0E0, true);
-            g.drawString(mc.font, "03:00 AM   JUL. 08 2011", 20, 30, 0xFFE0E0E0, true);
-            if (blink) {
-                g.fill(w - 52, 20, w - 44, 28, 0xFFCC0000);
-                g.drawString(mc.font, "REC", w - 40, 20, 0xFFE0E0E0, true);
-            }
-        }
-
-        // inundacion roja: saturacion enfermiza que respira
-        if (ClientHaunt.redFloodTicks > 0 && mc.level != null) {
-            float pulse = 0.5F + 0.5F * (float) Math.sin((mc.level.getGameTime() + partialTick) * 0.12F);
-            int a = (int) (60 + pulse * 70);
-            g.fill(0, 0, w, h, (a << 24) | 0xD00000);
-            g.fill(0, 0, w, h, ((int) (pulse * 40) << 24) | 0x00FF30);
+            g.drawString(mc.font, "hollowbeta.exe  -  sesion 3:00", 6, 6, 0xFF9AFF9A, true);
         }
 
         // jumpscare / fotograma subliminal: imagen a pantalla completa con estrobo
@@ -143,6 +78,58 @@ public final class HauntOverlay {
             float a = Mth.clamp(bo / 6.0F, 0.0F, 1.0F);
             g.fill(0, 0, w, h, ((int) (a * 255.0F)) << 24);
         }
+    }
+
+    private static final String[][] WINDOWS = {
+            {"error.exe", "No se encontro al jugador.", "Se usara otro."},
+            {"C:\\hollow\\", "1 archivo nuevo:", "tu_cara.bmp"},
+            {"ADVERTENCIA", "Alguien mas esta usando", "este teclado."},
+            {"descarga", "anfitrion.dat  97%", "No apague el equipo."},
+            {"mensaje de ELIAS", "no le contestes", "por favor"},
+            {"??????", "DETRAS DETRAS DETRAS", "DETRAS DETRAS DETRAS"},
+            {"sistema", "Copiando sujeto...", "Parpadee para cancelar."},
+    };
+
+    private static void virus(Minecraft mc, GuiGraphics g, int w, int h, float inten, int glitch) {
+        if (mc.level == null) return;
+        long time = mc.level.getGameTime();
+        long slot = time / 90L;
+        Random er = new Random(slot * 6151L + 17L);
+        long age = time % 90L;
+        int count = glitch > 0 ? 6 : (er.nextFloat() < inten / 200.0F ? 1 + er.nextInt(inten > 75.0F ? 3 : 1) : 0);
+        if (glitch == 0 && age > 45L) count = 0;
+        for (int i = 0; i < count; i++) {
+            String[] t = WINDOWS[er.nextInt(WINDOWS.length)];
+            int ww = 150;
+            int wh = 52;
+            boolean left = er.nextBoolean();
+            int x = left ? 4 + er.nextInt(Math.max(1, w / 6)) : w - ww - 4 - er.nextInt(Math.max(1, w / 6));
+            int y = 20 + er.nextInt(Math.max(1, h - wh - 60));
+            // marco gris de sistema antiguo, con estela como cuando una ventana se "traba"
+            int trail = glitch > 0 ? 4 : 1;
+            for (int k = trail - 1; k >= 0; k--) window(mc, g, x + k * 7, y + k * 5, ww, wh, t);
+        }
+        if (inten > 55.0F || glitch > 0) { // cursor ajeno
+            float p = time * 0.031F;
+            int cx = (int) (w / 2.0F + Math.sin(p * 1.7F) * w * 0.28F);
+            int cy = (int) (h / 2.0F + Math.sin(p * 2.9F) * h * 0.22F);
+            for (int k = 0; k < 9; k++) g.fill(cx, cy + k, cx + 1 + Math.min(k, 6), cy + k + 1, 0xFFF4F4F4);
+            g.fill(cx + 2, cy + 9, cx + 5, cy + 13, 0xFFF4F4F4);
+        }
+    }
+
+    private static void window(Minecraft mc, GuiGraphics g, int x, int y, int ww, int wh, String[] t) {
+        g.fill(x, y, x + ww, y + wh, 0xFF404040);
+        g.fill(x, y, x + ww - 1, y + wh - 1, 0xFFFFFFFF);
+        g.fill(x + 1, y + 1, x + ww - 1, y + wh - 1, 0xFFC0C0C0);
+        g.fill(x + 2, y + 2, x + ww - 2, y + 13, 0xFF000080);
+        g.drawString(mc.font, t[0], x + 4, y + 4, 0xFFFFFFFF, false);
+        g.fill(x + ww - 13, y + 3, x + ww - 4, y + 12, 0xFFC0C0C0);
+        g.drawString(mc.font, "x", x + ww - 11, y + 3, 0xFF000000, false);
+        g.drawString(mc.font, t[1], x + 8, y + 19, 0xFF000000, false);
+        g.drawString(mc.font, t[2], x + 8, y + 30, 0xFF000000, false);
+        g.fill(x + ww / 2 - 20, y + wh - 12, x + ww / 2 + 20, y + wh - 3, 0xFF808080);
+        g.drawString(mc.font, "Aceptar", x + ww / 2 - 17, y + wh - 11, 0xFFFFFFFF, false);
     }
 
     private HauntOverlay() {}

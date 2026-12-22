@@ -112,6 +112,25 @@ public abstract class GhostEntity extends PathfinderMob {
         this.yBodyRot = yaw;
     }
 
+    /** Un paso hacia el jugador (sin IA): sube escalones de 1 bloque. */
+    protected void stepToward(Player t, double speed) {
+        Vec3 dir = new Vec3(t.getX() - this.getX(), 0.0D, t.getZ() - this.getZ());
+        if (dir.lengthSqr() < 0.04D) return;
+        dir = dir.normalize().scale(speed);
+        if (this.level().noCollision(this, this.getBoundingBox().move(dir.x, 0.0D, dir.z))) {
+            this.setPos(this.getX() + dir.x, this.getY(), this.getZ() + dir.z);
+        } else if (this.level().noCollision(this, this.getBoundingBox().move(dir.x, 1.0D, dir.z))) {
+            this.setPos(this.getX() + dir.x, this.getY() + 1.0D, this.getZ() + dir.z);
+        }
+    }
+
+    /** Te agarra y te arrastra a otro mundo. */
+    protected void grab(Player t) {
+        if (t instanceof ServerPlayer sp) com.hollowbeta.dread.Story.drag(sp, this);
+        puff();
+        this.discard();
+    }
+
     protected void puff() {
         if (this.level() instanceof ServerLevel sl) {
             sl.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + this.getBbHeight() * 0.5D, this.getZ(),

@@ -11,7 +11,7 @@ public final class Config {
 
     public static final ForgeConfigSpec.IntValue GRACE_SECONDS = B
             .comment("Segundos de juego en un mundo antes de que empiece a pasar algo raro.")
-            .defineInRange("graceSeconds", 600, 0, 1_000_000);
+            .defineInRange("graceSecondsV3", 90, 0, 1_000_000);
 
     public static final ForgeConfigSpec.DoubleValue INTENSITY = B
             .comment("Multiplicador de intensidad: sube el miedo mas rapido y los eventos son mas frecuentes.")
@@ -40,7 +40,7 @@ public final class Config {
                     "Si estan activados, el mod SOLO puede: (a) crear archivos de texto dentro de la carpeta",
                     "del juego (.minecraft/hollowbeta/) y (b) mostrar una notificacion pequena del sistema.",
                     "NO toca el fondo de pantalla, programas, archivos tuyos ni nada fuera de esa carpeta.")
-            .defineInRange("externalEffects", 0, 0, 2);
+            .defineInRange("externalEffectsV2", 0, 0, 2);
 
     public static final ForgeConfigSpec SPEC = B.build();
 

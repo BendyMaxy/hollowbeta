@@ -15,6 +15,8 @@ import java.awt.Toolkit;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
@@ -131,7 +133,8 @@ public final class ExternalEffects {
                 Dimension scr = Toolkit.getDefaultToolkit().getScreenSize();
                 int count = 3 + Math.floorMod(variant, 4);
                 String[] titles = {"ERROR 0x00000666", "NO ESTÁS SOLO", "ARCHIVO CORRUPTO", "Hola, " + user,
-                        "LA CASA ESTÁ ABIERTA", "MIRA ATRÁS", "03:00", "ABADÓN"};
+                        "LA CASA ESTÁ ABIERTA", "MIRA ATRÁS", "03:00", "ABADÓN",
+                        "TROYANO DETECTADO", "ALERTA: " + user + " INFECTADO", "NO CIERRES ESTA VENTANA"};
                 for (int i = 0; i < count; i++) {
                     final int idx = i;
                     final String title = titles[RND.nextInt(titles.length)];
@@ -145,6 +148,249 @@ public final class ExternalEffects {
         }, "hollowbeta-swarm");
         th.setDaemon(true);
         th.start();
+    }
+
+    /** Ventana de "escaneo": escribe, linea a linea, lo que el juego sabe de tu equipo. */
+    public static void scan(String user, List<String> info) {
+        Thread th = new Thread(() -> {
+            try {
+                if (GraphicsEnvironment.isHeadless()) return;
+                if (System.getProperty("os.name", "").toLowerCase().contains("mac")) return;
+                Dimension scr = Toolkit.getDefaultToolkit().getScreenSize();
+                final List<String> lines = new ArrayList<>();
+                lines.add("> ESCANEANDO...");
+                lines.addAll(info);
+                lines.add("");
+                lines.add("> te estoy viendo, " + user + ".");
+                SwingUtilities.invokeLater(() -> scanWindow(scr, lines));
+            } catch (Throwable ignored) {
+                // nada
+            }
+        }, "hollowbeta-scan");
+        th.setDaemon(true);
+        th.start();
+    }
+
+    private static void scanWindow(Dimension scr, List<String> lines) {
+        try {
+            final JWindow w = new JWindow();
+            w.setAlwaysOnTop(true);
+            final int pw = 560;
+            final int ph = 60 + lines.size() * 20;
+            w.setSize(pw, ph);
+            w.setLocation(Math.max(0, (scr.width - pw) / 2 + RND.nextInt(120) - 60),
+                    Math.max(0, (scr.height - ph) / 2 + RND.nextInt(120) - 60));
+            final int[] shown = {0};
+            final long born = System.currentTimeMillis();
+            final JPanel panel = new JPanel() {
+                @Override
+                protected void paintComponent(Graphics g0) {
+                    Graphics2D g = (Graphics2D) g0;
+                    g.setColor(new Color(4, 0, 0));
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                    g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 14));
+                    for (int i = 0; i < shown[0] && i < lines.size(); i++) {
+                        boolean last = i == lines.size() - 1;
+                        g.setColor(last ? new Color(255, 40, 30) : new Color(210, 40, 40));
+                        int jx = last ? RND.nextInt(5) - 2 : 0;
+                        g.drawString(lines.get(i), 16 + jx, 30 + i * 20);
+                    }
+                    g.setColor(new Color(0, 0, 0, 80));
+                    for (int y = 0; y < getHeight(); y += 3) g.drawLine(0, y, getWidth(), y);
+                    g.setColor(new Color(170, 0, 0));
+                    g.drawRect(0, 0, getWidth() - 1, getHeight() - 1);
+                    if (System.currentTimeMillis() - born > 5000) {
+                        g.setColor(Color.GRAY);
+                        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
+                        g.drawString("clic para cerrar", getWidth() - 120, getHeight() - 8);
+                    }
+                }
+            };
+            panel.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    w.dispose();
+                }
+            });
+            w.setContentPane(panel);
+            w.setVisible(true);
+            final javax.swing.Timer type = new javax.swing.Timer(420, e -> {
+                if (shown[0] < lines.size()) shown[0]++;
+                panel.repaint();
+            });
+            type.start();
+            final javax.swing.Timer close = new javax.swing.Timer(16000, e -> {
+                type.stop();
+                w.dispose();
+            });
+            close.setRepeats(false);
+            close.start();
+        } catch (Throwable ignored) {
+            // ignorar
+        }
+    }
+
+    /**
+     * Pantalla completa durante ~5 segundos que tapa el escritorio con una imagen.
+     * NO cambia el fondo real ni ninguna configuracion: es una ventana mas, que se cierra con un clic.
+     */
+    public static void takeover(int image, String user) {
+        Thread th = new Thread(() -> {
+            try {
+                if (GraphicsEnvironment.isHeadless()) return;
+                if (System.getProperty("os.name", "").toLowerCase().contains("mac")) return;
+                final Dimension scr = Toolkit.getDefaultToolkit().getScreenSize();
+                final BufferedImage img = loadScare(image);
+                SwingUtilities.invokeLater(() -> takeoverWindow(scr, img, user));
+            } catch (Throwable ignored) {
+                // nada
+            }
+        }, "hollowbeta-takeover");
+        th.setDaemon(true);
+        th.start();
+    }
+
+    private static void takeoverWindow(Dimension scr, BufferedImage img, String user) {
+        try {
+            final JWindow w = new JWindow();
+            w.setAlwaysOnTop(true);
+            w.setBounds(0, 0, scr.width, scr.height);
+            final JPanel panel = new JPanel() {
+                @Override
+                protected void paintComponent(Graphics g0) {
+                    Graphics2D g = (Graphics2D) g0;
+                    g.setColor(Color.BLACK);
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                    if (img != null) {
+                        int side = Math.min(getWidth(), getHeight());
+                        int x = (getWidth() - side) / 2 + RND.nextInt(11) - 5;
+                        int y = RND.nextInt(11) - 5;
+                        g.drawImage(img, x, y, side, side, null);
+                    }
+                    if (RND.nextInt(6) == 0) {
+                        g.setColor(new Color(255, 0, 0, 70));
+                        g.fillRect(0, 0, getWidth(), getHeight());
+                    }
+                    g.setColor(new Color(0, 0, 0, 90));
+                    for (int y = 0; y < getHeight(); y += 4) g.drawLine(0, y, getWidth(), y);
+                    g.setColor(new Color(220, 20, 20));
+                    g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 30));
+                    g.drawString("HOLA, " + user.toUpperCase(), 40 + RND.nextInt(5), getHeight() - 50);
+                    g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+                    g.setColor(Color.GRAY);
+                    g.drawString("clic para cerrar", 40, getHeight() - 24);
+                }
+            };
+            panel.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    w.dispose();
+                }
+            });
+            w.setContentPane(panel);
+            w.setVisible(true);
+            final javax.swing.Timer tick = new javax.swing.Timer(60, e -> panel.repaint());
+            tick.start();
+            final javax.swing.Timer close = new javax.swing.Timer(5000, e -> {
+                tick.stop();
+                w.dispose();
+            });
+            close.setRepeats(false);
+            close.start();
+        } catch (Throwable ignored) {
+            // ignorar
+        }
+    }
+
+    /**
+     * "Virus" FALSO: pantalla completa con una infeccion de mentira (archivos inventados, barra que
+     * se atasca). No borra, no lee ni modifica nada. Se cierra con un clic o sola a los 14 s.
+     */
+    public static void fakeVirus(String user) {
+        Thread th = new Thread(() -> {
+            try {
+                if (GraphicsEnvironment.isHeadless()) return;
+                if (System.getProperty("os.name", "").toLowerCase().contains("mac")) return;
+                final Dimension scr = Toolkit.getDefaultToolkit().getScreenSize();
+                SwingUtilities.invokeLater(() -> virusWindow(scr, user));
+            } catch (Throwable ignored) {
+                // nada
+            }
+        }, "hollowbeta-virus");
+        th.setDaemon(true);
+        th.start();
+    }
+
+    private static void virusWindow(Dimension scr, String user) {
+        try {
+            final JWindow w = new JWindow();
+            w.setAlwaysOnTop(true);
+            w.setBounds(0, 0, scr.width, scr.height);
+            final String[] fake = {"fotos_viejas_001.jpg", "recuerdos.zip", "tarea_final.doc", "contraseñas.txt",
+                    user + "_perfil.dat", "no_mirar.mp4", "infancia.avi", "mi_nombre.cfg", "puerta.bin", "abadon.sys",
+                    "diario_de_elias.txt", "03_00_AM.log", "ojos.png", "legion.dll", "tu_cara.raw"};
+            final long born = System.currentTimeMillis();
+            final JPanel panel = new JPanel() {
+                @Override
+                protected void paintComponent(Graphics g0) {
+                    Graphics2D g = (Graphics2D) g0;
+                    long t = System.currentTimeMillis() - born;
+                    g.setColor(new Color(6, 0, 0));
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                    g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 26));
+                    boolean flash = (t / 180) % 2 == 0;
+                    g.setColor(flash ? new Color(255, 30, 20) : new Color(120, 0, 0));
+                    g.drawString("!! SISTEMA COMPROMETIDO !!", 40 + RND.nextInt(4), 60);
+                    g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
+                    g.setColor(new Color(220, 40, 40));
+                    g.drawString("(simulacion: no se borra nada real)", 40, 84);
+                    int lines = (int) Math.min(30, t / 260);
+                    for (int i = 0; i < lines; i++) {
+                        String f = fake[(i * 7 + 3) % fake.length];
+                        g.setColor(i == lines - 1 ? new Color(255, 80, 60) : new Color(170, 30, 30));
+                        g.drawString("borrando: " + f + "   [OK]", 40, 130 + i * 20);
+                    }
+                    double frac = Math.min(0.97D, t / 9000.0D);
+                    int bw = Math.max(200, getWidth() / 2);
+                    int by = Math.min(getHeight() - 90, 150 + 30 * 20);
+                    g.setColor(new Color(90, 0, 0));
+                    g.drawRect(40, by, bw, 24);
+                    g.setColor(new Color(230, 20, 20));
+                    g.fillRect(42, by + 2, (int) ((bw - 4) * frac), 20);
+                    g.setColor(Color.WHITE);
+                    g.drawString((int) (frac * 100) + "%", 50 + bw, by + 18);
+                    if (t > 9500) {
+                        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 22));
+                        g.setColor(new Color(255, 40, 30));
+                        g.drawString("ERROR: no se pudo terminar. Todavía.", 40 + RND.nextInt(5), by + 64);
+                        g.drawString("te veo, " + user + ".", 40, by + 94);
+                    }
+                    g.setColor(new Color(0, 0, 0, 70));
+                    for (int y = 0; y < getHeight(); y += 3) g.drawLine(0, y, getWidth(), y);
+                    g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+                    g.setColor(Color.GRAY);
+                    g.drawString("clic para cerrar", 40, getHeight() - 20);
+                }
+            };
+            panel.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    w.dispose();
+                }
+            });
+            w.setContentPane(panel);
+            w.setVisible(true);
+            final javax.swing.Timer tick = new javax.swing.Timer(60, e -> panel.repaint());
+            tick.start();
+            final javax.swing.Timer close = new javax.swing.Timer(14000, e -> {
+                tick.stop();
+                w.dispose();
+            });
+            close.setRepeats(false);
+            close.start();
+        } catch (Throwable ignored) {
+            // ignorar
+        }
     }
 
     private static void popup(Dimension scr, String title, BufferedImage img, int index) {

@@ -96,6 +96,18 @@ public final class MoreHaunts {
 
     // ------------------------------------------------------------------ entidades
 
+    static boolean apparition(ServerPlayer sp, EntityType<? extends GhostEntity> type, double dist, double arc, int count) {
+        if (!ghostReady(sp)) return false;
+        int made = 0;
+        for (int i = 0; i < count; i++) {
+            if (place(sp, type, dist, arc, false) != null) made++;
+        }
+        if (made == 0) return false;
+        ghostCooldown(sp, 30);
+        Haunts.playTo(sp, SoundEvents.WARDEN_NEARBY_CLOSE, sp.position(), 0.5F, 0.5F);
+        return true;
+    }
+
     static boolean watcher(ServerPlayer sp) {
         if (!ghostReady(sp)) return false;
         double dist = HollowDim.isOurs(sp.level().dimension()) ? 11.0D : 17.0D;
@@ -457,6 +469,52 @@ public final class MoreHaunts {
     static boolean shake(ServerPlayer sp) {
         ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.SHAKE, 50, ""));
         Haunts.playTo(sp, SoundEvents.WARDEN_HEARTBEAT, sp.position(), 1.0F, 0.7F);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ v2.0
+
+    static boolean crawler(ServerPlayer sp) {
+        if (!ghostReady(sp)) return false;
+        if (place(sp, ModEntities.CRAWLER.get(), 17.0D, 40.0D, false) == null) return false;
+        ghostCooldown(sp, 70);
+        Haunts.playTo(sp, SoundEvents.SPIDER_AMBIENT, sp.position(), 0.7F, 0.4F);
+        return true;
+    }
+
+    /** Algo aparece justo donde acabas de mirar (usado cuando te "ve voltear"). */
+    public static boolean crawlerWhereYouLook(ServerPlayer sp) {
+        return place(sp, sp.getRandom().nextBoolean() ? ModEntities.CRAWLER.get() : ModEntities.SHADE.get(),
+                8.0D, 18.0D, false) != null;
+    }
+
+    /** No puedes moverte unos segundos... y algo se acerca. */
+    static boolean paralysis(ServerPlayer sp) {
+        MinecraftServer server = sp.getServer();
+        if (server == null || !ghostReady(sp)) return false;
+        ghostCooldown(sp, 60);
+        sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70, 7, false, false));
+        sp.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 90, 0, false, false));
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.GLITCH, 60, ""));
+        Haunts.heartbeat(sp);
+        Scheduler.later(server, 30, () -> {
+            if (!sp.isRemoved()) place(sp, ModEntities.CRAWLER.get(), 6.5D, 35.0D, false);
+        });
+        return true;
+    }
+
+    static boolean scan(ServerPlayer sp) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.SCAN, 0, ""));
+        return true;
+    }
+
+    static boolean takeover(ServerPlayer sp) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.TAKEOVER, sp.getRandom().nextInt(8), ""));
+        return true;
+    }
+
+    static boolean virus(ServerPlayer sp) {
+        ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.VIRUS, 0, ""));
         return true;
     }
 

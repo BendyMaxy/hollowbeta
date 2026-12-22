@@ -43,12 +43,76 @@ public final class ModEntities {
                     .fireImmune()
                     .build("shade"));
 
+    public static final RegistryObject<EntityType<CrawlerEntity>> CRAWLER = ENTITIES.register("crawler",
+            () -> EntityType.Builder.of(CrawlerEntity::new, MobCategory.MISC)
+                    .sized(0.9F, 0.7F)
+                    .clientTrackingRange(14)
+                    .fireImmune()
+                    .build("crawler"));
+
+    public static final RegistryObject<EntityType<HostEntity>> HOST = ENTITIES.register("host",
+            () -> EntityType.Builder.of(HostEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 2.6F)
+                    .clientTrackingRange(14)
+                    .fireImmune()
+                    .build("host"));
+
+    public static final RegistryObject<EntityType<LittleEntity>> LITTLE = ENTITIES.register("little",
+            () -> EntityType.Builder.of(LittleEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 1.3F)
+                    .clientTrackingRange(14)
+                    .fireImmune()
+                    .build("little"));
+
+    public static final RegistryObject<EntityType<ChoirEntity>> CHOIR = ENTITIES.register("choir",
+            () -> EntityType.Builder.of(ChoirEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 2.0F)
+                    .clientTrackingRange(14)
+                    .fireImmune()
+                    .build("choir"));
+
+    public static final RegistryObject<EntityType<BrideEntity>> BRIDE = ENTITIES.register("bride",
+            () -> EntityType.Builder.of(BrideEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 2.3F)
+                    .clientTrackingRange(14)
+                    .fireImmune()
+                    .build("bride"));
+
+    public static final RegistryObject<EntityType<HandsEntity>> HANDS = ENTITIES.register("hands",
+            () -> EntityType.Builder.of(HandsEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 1.2F)
+                    .clientTrackingRange(14)
+                    .fireImmune()
+                    .build("hands"));
+
+    public static final RegistryObject<EntityType<PreacherEntity>> PREACHER = ENTITIES.register("preacher",
+            () -> EntityType.Builder.of(PreacherEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 2.7F)
+                    .clientTrackingRange(14)
+                    .fireImmune()
+                    .build("preacher"));
+
+    public static final RegistryObject<EntityType<ScreenEntity>> SCREEN = ENTITIES.register("screen",
+            () -> EntityType.Builder.of(ScreenEntity::new, MobCategory.MISC)
+                    .sized(0.8F, 2.3F)
+                    .clientTrackingRange(14)
+                    .fireImmune()
+                    .build("screen"));
+
     @SubscribeEvent
     public static void attributes(EntityAttributeCreationEvent event) {
         event.put(THE_DOUBLE.get(), DoubleEntity.createAttributes().build());
         event.put(WATCHER.get(), GhostEntity.createAttributes().build());
         event.put(EYES.get(), GhostEntity.createAttributes().build());
         event.put(SHADE.get(), GhostEntity.createAttributes().build());
+        event.put(CRAWLER.get(), GhostEntity.createAttributes().build());
+        event.put(HOST.get(), GhostEntity.createAttributes().build());
+        event.put(LITTLE.get(), GhostEntity.createAttributes().build());
+        event.put(CHOIR.get(), GhostEntity.createAttributes().build());
+        event.put(BRIDE.get(), GhostEntity.createAttributes().build());
+        event.put(HANDS.get(), GhostEntity.createAttributes().build());
+        event.put(PREACHER.get(), GhostEntity.createAttributes().build());
+        event.put(SCREEN.get(), GhostEntity.createAttributes().build());
     }
 
     private ModEntities() {}

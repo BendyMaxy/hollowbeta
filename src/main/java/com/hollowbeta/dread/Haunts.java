@@ -88,7 +88,21 @@ public final class Haunts {
         INVERT(36, 6, 0),
         REDFLOOD(32, 7, 0),
         WINDOW_SWARM(58, 4, 0),
-        WINDOW_SHAKE(46, 4, 0);
+        WINDOW_SHAKE(46, 4, 0),
+        // ---- v2.0
+        CRAWLER(38, 8, 0),
+        PARALYSIS(50, 4, 0),
+        SCAN(48, 4, 0),
+        TAKEOVER(62, 3, 0),
+        VIRUS(30, 7, 0),
+        // ---- v3.0
+        HANDS(0, 12, 0),
+        LITTLE(14, 7, 0),
+        SCREEN(22, 6, 0),
+        BRIDE(30, 6, 0),
+        CHOIR(36, 5, 0),
+        PREACHER(34, 5, 0),
+        HOST(40, 6, 0);
 
         public final int minDread;
         public final int weight;
@@ -133,7 +147,7 @@ public final class Haunts {
     }
 
     public static boolean run(Haunt h, ServerPlayer sp) {
-        return switch (h) {
+        boolean ok = switch (h) {
             case SOUND_BEHIND -> soundBehind(sp);
             case FOOTSTEPS -> footsteps(sp);
             case TORCH_OUT -> torchOut(sp);
@@ -178,7 +192,21 @@ public final class Haunts {
             case REDFLOOD -> MoreHaunts.redFlood(sp);
             case WINDOW_SWARM -> MoreHaunts.swarm(sp);
             case WINDOW_SHAKE -> MoreHaunts.shake(sp);
+            case CRAWLER -> MoreHaunts.crawler(sp);
+            case PARALYSIS -> MoreHaunts.paralysis(sp);
+            case SCAN -> MoreHaunts.scan(sp);
+            case TAKEOVER -> MoreHaunts.takeover(sp);
+            case VIRUS -> MoreHaunts.virus(sp);
+            case HANDS -> MoreHaunts.apparition(sp, com.hollowbeta.entity.ModEntities.HANDS.get(), 4.0D, 180.0D, 3);
+            case LITTLE -> MoreHaunts.apparition(sp, com.hollowbeta.entity.ModEntities.LITTLE.get(), 10.0D, 50.0D, 1);
+            case SCREEN -> MoreHaunts.apparition(sp, com.hollowbeta.entity.ModEntities.SCREEN.get(), 9.0D, 40.0D, 1);
+            case BRIDE -> MoreHaunts.apparition(sp, com.hollowbeta.entity.ModEntities.BRIDE.get(), 11.0D, 90.0D, 1);
+            case CHOIR -> MoreHaunts.apparition(sp, com.hollowbeta.entity.ModEntities.CHOIR.get(), 8.0D, 180.0D, 5);
+            case PREACHER -> MoreHaunts.apparition(sp, com.hollowbeta.entity.ModEntities.PREACHER.get(), 14.0D, 120.0D, 1);
+            case HOST -> MoreHaunts.apparition(sp, com.hollowbeta.entity.ModEntities.HOST.get(), 12.0D, 180.0D, 1);
         };
+        if (ok) DreadManager.markScare(sp);
+        return ok;
     }
 
     // ------------------------------------------------------------------ utilidades

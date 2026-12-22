@@ -15,7 +15,7 @@ public final class HollowDim {
 
     /** true si la dimension es una de las dos dimensiones del mod. */
     public static boolean isOurs(ResourceKey<Level> key) {
-        return key == LEVEL || key == FIELD;
+        return Realms.isOurs(key);
     }
 
     /** Posicion de aparicion: centro de la "Habitacion 0" (chunk 0,0). */

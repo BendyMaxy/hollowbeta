@@ -48,7 +48,7 @@ public class ShadeEntity extends GhostEntity {
         if (dist < 1.8D) {
             if (t instanceof ServerPlayer sp) {
                 ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.BLACKOUT, 26, ""));
-                Haunts.playTo(sp, SoundEvents.WARDEN_HEARTBEAT, sp.position(), 1.0F, 0.9F);
+                com.hollowbeta.dread.Story.drag(sp, this);
             }
             puff();
             this.discard();

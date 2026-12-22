@@ -82,7 +82,7 @@ public class WatcherEntity extends GhostEntity {
 
     private void touch(Player t) {
         if (t instanceof ServerPlayer sp) {
-            com.hollowbeta.dread.MoreHaunts.scare(sp, this.random.nextBoolean() ? 1 : 0);
+            com.hollowbeta.dread.Story.drag(sp, this);
             ModNetwork.sendTo(sp, new HauntPacket(HauntPacket.GLITCH, 50, ""));
         }
         puff();

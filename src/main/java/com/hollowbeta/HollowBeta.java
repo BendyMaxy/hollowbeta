@@ -4,6 +4,7 @@ import com.hollowbeta.entity.ModEntities;
 import com.hollowbeta.network.ModNetwork;
 import com.hollowbeta.world.FieldGenerator;
 import com.hollowbeta.world.HollowGenerator;
+import com.hollowbeta.world.RealmGenerator;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,6 +39,8 @@ public class HollowBeta {
                     new ResourceLocation(MODID, "hollow"), HollowGenerator.CODEC);
             Registry.register(BuiltInRegistries.CHUNK_GENERATOR,
                     new ResourceLocation(MODID, "field"), FieldGenerator.CODEC);
+            Registry.register(BuiltInRegistries.CHUNK_GENERATOR,
+                    new ResourceLocation(MODID, "realm"), RealmGenerator.CODEC);
             ModNetwork.register();
         });
     }

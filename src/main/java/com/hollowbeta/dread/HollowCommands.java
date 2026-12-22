@@ -38,6 +38,21 @@ public final class HollowCommands {
                     DreadManager.leaveHollow(c.getSource().getPlayerOrException());
                     return 1;
                 }))
+                .then(Commands.literal("layer")
+                        .then(Commands.argument("n", IntegerArgumentType.integer(1, 15)).executes(c -> {
+                            Story.enter(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "n") + 1);
+                            return 1;
+                        })))
+                .then(Commands.literal("ending").executes(c -> {
+                    Story.ending(c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(Commands.literal("intro").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    com.hollowbeta.network.ModNetwork.sendTo(p, new com.hollowbeta.network.HauntPacket(
+                            com.hollowbeta.network.HauntPacket.INTRO, 0, p.getGameProfile().getName()));
+                    return 1;
+                }))
                 .then(Commands.literal("dread")
                         .then(Commands.argument("valor", IntegerArgumentType.integer(0, 100)).executes(c -> {
                             ServerPlayer p = c.getSource().getPlayerOrException();

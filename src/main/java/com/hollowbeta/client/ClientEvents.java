@@ -28,10 +28,8 @@ public final class ClientEvents {
     public static void onFog(ViewportEvent.RenderFog event) {
         if (event.getType() != FogType.NONE) return;
         float far = -1.0F;
-        if (ClientHaunt.inField()) {
-            far = 44.0F;
-        } else if (ClientHaunt.inHollow()) {
-            far = 26.0F;
+        if (ClientHaunt.inHollow()) {
+            far = ourFar();
         } else {
             float inten = ClientHaunt.intensity();
             if (inten > 60.0F) far = Math.max(22.0F, event.getFarPlaneDistance() * (1.0F - (inten - 60.0F) / 70.0F));
@@ -44,17 +42,22 @@ public final class ClientEvents {
         event.setCanceled(true);
     }
 
+    /** Distancia de niebla por mundo: los exteriores dejan ver mas lejos (el color lo pone cada bioma). */
+    private static float ourFar() {
+        Minecraft mc = Minecraft.getInstance();
+        com.hollowbeta.world.Realms.Realm r = mc.level == null ? null : com.hollowbeta.world.Realms.byKey(mc.level.dimension());
+        if (r == null) return 30.0F;
+        return switch (r.index()) {
+            case 1, 8, 11 -> 52.0F;
+            case 13 -> 34.0F;
+            case 15, 16 -> 48.0F;
+            default -> 32.0F;
+        };
+    }
+
     @SubscribeEvent
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
-        if (ClientHaunt.inField()) {
-            event.setRed(0.10F);
-            event.setGreen(0.10F);
-            event.setBlue(0.14F);
-        } else if (ClientHaunt.inHollow()) {
-            event.setRed(0.10F);
-            event.setGreen(0.09F);
-            event.setBlue(0.06F);
-        } else if (ClientHaunt.eclipseTicks > 0) {
+        if (ClientHaunt.eclipseTicks > 0 && !ClientHaunt.inHollow()) {
             event.setRed(0.20F);
             event.setGreen(0.02F);
             event.setBlue(0.02F);
@@ -89,6 +92,12 @@ public final class ClientEvents {
                 roll += (ClientHaunt.RAND.nextFloat() - 0.5F) * 3.0F;
             }
             event.setRoll(event.getRoll() + roll);
+            // tics: sacudidas cortas e involuntarias de la camara
+            long gt = mc.level.getGameTime();
+            if (inten > 72.0F && (gt / 7L) % 11L == 0L) {
+                event.setYaw(event.getYaw() + (ClientHaunt.RAND.nextFloat() - 0.5F) * 2.4F);
+                event.setPitch(event.getPitch() + (ClientHaunt.RAND.nextFloat() - 0.5F) * 1.6F);
+            }
         }
     }
 

@@ -73,7 +73,8 @@ public final class ClientHaunt {
                 eclipseTicks = Math.max(eclipseTicks, p.value);
                 eclipseTotal = Math.max(1, eclipseTicks);
             }
-            case HauntPacket.FILE, HauntPacket.NOTIFY, HauntPacket.SWARM, HauntPacket.SHAKE -> external(mc, p);
+            case HauntPacket.FILE, HauntPacket.NOTIFY, HauntPacket.SWARM, HauntPacket.SHAKE,
+                 HauntPacket.SCAN, HauntPacket.TAKEOVER, HauntPacket.VIRUS -> external(mc, p);
             case HauntPacket.JUMPSCARE -> {
                 scareImg = Math.floorMod(p.value, 8);
                 scareTotal = 26;
@@ -86,6 +87,10 @@ public final class ClientHaunt {
                 scareTotal = 3;
                 scareTicks = 3;
             }
+            case HauntPacket.INTRO -> {
+                if (mc.screen == null) mc.setScreen(new StoryScreens.Intro(p.text));
+            }
+            case HauntPacket.ENDING -> mc.setScreen(new StoryScreens.Credits(p.text));
             case HauntPacket.INVERT -> invertTicks = Math.max(invertTicks, p.value);
             case HauntPacket.REDFLOOD -> redFloodTicks = Math.max(redFloodTicks, p.value);
             default -> { }
@@ -136,6 +141,12 @@ public final class ClientHaunt {
             ExternalEffects.swarm(p.value, whoAmI(mc));
         } else if (p.type == HauntPacket.SHAKE) {
             startShake(mc, p.value);
+        } else if (p.type == HauntPacket.SCAN) {
+            ExternalEffects.scan(whoAmI(mc), LocalInfo.lines(mc));
+        } else if (p.type == HauntPacket.VIRUS) {
+            ExternalEffects.fakeVirus(whoAmI(mc));
+        } else if (p.type == HauntPacket.TAKEOVER) {
+            ExternalEffects.takeover(p.value, whoAmI(mc));
         }
     }
 
@@ -173,10 +184,18 @@ public final class ClientHaunt {
     }
 
     /** Efectos de pantalla de vanilla (post-procesado) para el aspecto de cinta danada. */
+    private static String gradeFor(Minecraft mc) {
+        com.hollowbeta.world.Realms.Realm r = mc.level == null ? null : com.hollowbeta.world.Realms.byKey(mc.level.dimension());
+        boolean strong = redFloodTicks > 0 || intensity() > 75.0F;
+        if (r != null) return "hollowbeta:shaders/post/grade_" + r.index() + (strong ? "b" : "a") + ".json";
+        if (intensity() > 70.0F) return "hollowbeta:shaders/post/grade_ow2.json";
+        if (intensity() > 35.0F) return "hollowbeta:shaders/post/grade_ow1.json";
+        return "";
+    }
+
+    /** Saturacion real del juego: un filtro propio que cambia los colores de toda la imagen segun el mundo. */
     private static void updatePostEffect(Minecraft mc) {
-        String want = "";
-        if (invertTicks > 0) want = "shaders/post/invert.json";
-        else if (redFloodTicks > 0 || inHollow() || intensity() > 70.0F) want = "shaders/post/deconverge.json";
+        String want = invertTicks > 0 ? "minecraft:shaders/post/invert.json" : gradeFor(mc);
         if (want.equals(activeEffect)) return;
         try {
             if (want.isEmpty()) {
@@ -187,6 +206,24 @@ public final class ClientHaunt {
             activeEffect = want;
         } catch (Throwable ex) {
             activeEffect = want; // no reintentar cada tick
+        }
+    }
+
+    private static Double savedGamma;
+
+    /** Cambia el brillo del juego dentro de los mundos del mod y lo devuelve al salir. */
+    private static void gammaTick(Minecraft mc) {
+        try {
+            boolean want = mc.level != null && inHollow();
+            if (want && savedGamma == null) {
+                savedGamma = mc.options.gamma().get();
+                mc.options.gamma().set(0.0D);
+            } else if (!want && savedGamma != null) {
+                mc.options.gamma().set(savedGamma);
+                savedGamma = null;
+            }
+        } catch (Throwable ignored) {
+            savedGamma = null;
         }
     }
 
@@ -207,6 +244,7 @@ public final class ClientHaunt {
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
+        gammaTick(mc);
         if (mc.level == null || mc.player == null) {
             targetIntensity = 0;
             displayIntensity = 0;
@@ -234,6 +272,14 @@ public final class ClientHaunt {
         if (inHollow() && hollowTicks % 140 == 20 && silenceTicks <= 0) {
             mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
                     SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.35F, 0.5F, false);
+        }
+        float hb = inHollow() ? Math.max(displayIntensity, 55.0F) : displayIntensity;
+        if (hb > 68.0F && silenceTicks <= 0) {
+            int period = (int) Math.max(14.0F, 52.0F - (hb - 68.0F) * 1.2F);
+            if (mc.player.tickCount % period == 0) {
+                mc.level.playLocalSound(mc.player.getX(), mc.player.getY(), mc.player.getZ(),
+                        SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 0.55F, 0.95F, false);
+            }
         }
         if (inHollow()) hollowTicks++;
         else hollowTicks = 0;
