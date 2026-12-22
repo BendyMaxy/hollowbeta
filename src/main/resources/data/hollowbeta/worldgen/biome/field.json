@@ -3,12 +3,19 @@
   "temperature": 0.5,
   "downfall": 0.0,
   "effects": {
-    "sky_color": 3807770,
-    "fog_color": 2759708,
-    "water_color": 3816016,
-    "water_fog_color": 1052696,
-    "grass_color": 5921338,
-    "foliage_color": 4868656
+    "sky_color": 9044080,
+    "fog_color": 11811328,
+    "water_color": 10092592,
+    "water_fog_color": 2101248,
+    "grass_color": 8003402,
+    "foliage_color": 10258944,
+    "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 1000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
   },
   "spawners": {
     "monster": [],

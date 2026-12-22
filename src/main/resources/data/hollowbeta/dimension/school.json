@@ -1,0 +1,11 @@
+{
+  "type": "hollowbeta:school",
+  "generator": {
+    "type": "hollowbeta:realm",
+    "realm": 3,
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "hollowbeta:school"
+    }
+  }
+}

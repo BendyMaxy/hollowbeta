@@ -1,0 +1,11 @@
+{
+  "type": "hollowbeta:catacomb",
+  "generator": {
+    "type": "hollowbeta:realm",
+    "realm": 6,
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "hollowbeta:catacomb"
+    }
+  }
+}

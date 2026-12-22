@@ -1,0 +1,11 @@
+{
+  "type": "hollowbeta:source",
+  "generator": {
+    "type": "hollowbeta:realm",
+    "realm": 16,
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "hollowbeta:source"
+    }
+  }
+}

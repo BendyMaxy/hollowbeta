@@ -1,0 +1,11 @@
+{
+  "type": "hollowbeta:market",
+  "generator": {
+    "type": "hollowbeta:realm",
+    "realm": 4,
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "hollowbeta:market"
+    }
+  }
+}

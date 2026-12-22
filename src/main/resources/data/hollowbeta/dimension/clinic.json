@@ -1,0 +1,11 @@
+{
+  "type": "hollowbeta:clinic",
+  "generator": {
+    "type": "hollowbeta:realm",
+    "realm": 5,
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "hollowbeta:clinic"
+    }
+  }
+}

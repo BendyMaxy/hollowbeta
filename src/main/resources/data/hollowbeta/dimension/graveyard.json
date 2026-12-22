@@ -1,0 +1,11 @@
+{
+  "type": "hollowbeta:graveyard",
+  "generator": {
+    "type": "hollowbeta:realm",
+    "realm": 13,
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "hollowbeta:graveyard"
+    }
+  }
+}

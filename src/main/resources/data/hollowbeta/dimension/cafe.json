@@ -1,0 +1,11 @@
+{
+  "type": "hollowbeta:cafe",
+  "generator": {
+    "type": "hollowbeta:realm",
+    "realm": 2,
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "hollowbeta:cafe"
+    }
+  }
+}

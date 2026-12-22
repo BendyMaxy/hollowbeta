@@ -1,0 +1,11 @@
+{
+  "type": "hollowbeta:fair",
+  "generator": {
+    "type": "hollowbeta:realm",
+    "realm": 11,
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "hollowbeta:fair"
+    }
+  }
+}
